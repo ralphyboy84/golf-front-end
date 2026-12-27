@@ -1,4 +1,9 @@
-import { getLoggedInUserInfo, getCourses, getRegions } from "../../pages/api";
+import {
+  getLoggedInUserInfo,
+  getCourses,
+  getRegions,
+  getCoursesUserHasPlayed,
+} from "../../pages/api";
 import {
   buildCard,
   getErrorMessage,
@@ -18,11 +23,26 @@ export async function getYourInfo() {
   const app = document.getElementById("app");
 
   if (info.username) {
-    const content = `
+    let content = `
     <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
       <div class="w-full">Username: ${info.username}</div>
     </div>
     `;
+
+    const coursesUserHasPlayed = await getCoursesUserHasPlayed(info.username);
+    const allCourses = await getCourses();
+
+    if (coursesUserHasPlayed) {
+      const numberOfCoursesPlayed = Object.keys(coursesUserHasPlayed).length;
+      const totalNumberOfCourses = Object.keys(allCourses).length;
+      const percentage = (numberOfCoursesPlayed / totalNumberOfCourses) * 100;
+
+      content += `
+    <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
+      <div class="w-full">Percentage Complete: ${Math.round(percentage, 2)}%</div>
+    </div>
+    `;
+    }
 
     app.innerHTML = buildCard(
       "crailbalcomie",

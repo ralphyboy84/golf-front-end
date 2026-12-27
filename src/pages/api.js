@@ -193,3 +193,12 @@ export async function getSelectedVenuesTravelTime(courseid) {
     },
   ).then((res) => res.json());
 }
+
+export async function getCoursesUserHasPlayed(username) {
+  return await fetch(
+    `${import.meta.env.VITE_API_URL}api/getUserCourses.php?username=${username}`,
+    {
+      credentials: "include",
+    },
+  ).then((res) => res.json());
+}
