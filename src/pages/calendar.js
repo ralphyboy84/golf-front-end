@@ -4,8 +4,9 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import { getAllOpensEndPoint, getRegions } from "../pages/api";
 import { populateSelectOptionsForRegionFilter } from "../pages/selectBoxes";
-import { getFullCourseList } from "../pages/api";
+import { getFullCourseList, getLoggedInUserInfo } from "../pages/api";
 import { getBrowserLocation } from "../pages/mapping";
+import { getYouHavePlayedSelect } from "../pages/components";
 
 let eventsFetched = false;
 let endpoint = getAllOpensEndPoint;
@@ -15,6 +16,13 @@ let eventsCache = []; // will store events after first fetch
 export async function openSearcher() {
   const data = await getRegions();
   const courses = await getFullCourseList();
+  const loggedIn = await getLoggedInUserInfo();
+
+  let youHavePlayed = "";
+
+  if (loggedIn.username) {
+    youHavePlayed = getYouHavePlayedSelect();
+  }
 
   document.getElementById("app").innerHTML = `
   <div class="flex justify-center mb-6">
@@ -87,6 +95,9 @@ export async function openSearcher() {
           </div>
         </div>
       </div>
+      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
+        ${youHavePlayed}
+      </div>
       <div class="flex text-center justify-center gap-3 mt-3">
         <a data-navigo class="btn btn-primary" id="clearFilters">Clear Filters</a>
         <a data-navigo class="btn btn-primary" id="keyWordFilter">Apply Filters</a>
@@ -122,6 +133,7 @@ export function filterByKeyWord() {
     !document.getElementById("top100Filter").value &&
     !document.getElementById("regionFilter").value &&
     !document.getElementById("courseListSelect").value &&
+    !document.getElementById("played").value &&
     !document.getElementById("useYourLocationForOpenFiltering").checked
   ) {
     alert("You have not entered anything to filter on....");
@@ -132,6 +144,7 @@ export function filterByKeyWord() {
   const top100 = document.getElementById("top100Filter").value;
   const regions = document.getElementById("regionFilter").value;
   const courses = document.getElementById("courseListSelect").value;
+  const played = document.getElementById("played").value;
 
   let distance = "";
   let latlon = "";
@@ -148,6 +161,7 @@ export function filterByKeyWord() {
     distance,
     latlon,
     courses,
+    played,
   });
 
   refreshCalendar(`${getAllOpensEndPoint}?${params.toString()}`);
@@ -158,6 +172,7 @@ export function clearFilters() {
   document.getElementById("top100Filter").value = "";
   document.getElementById("regionFilter").value = "";
   document.getElementById("courseListSelect").value = "";
+  document.getElementById("played").value = "";
   document.getElementById("useYourLocationForOpenFiltering").checked = "";
   document.getElementById("showHowManyMilesDiv").classList.add("hidden");
 }
@@ -207,7 +222,9 @@ function initialiseCalendar() {
     events: function (fetchInfo, successCallback, failureCallback) {
       if (!eventsFetched) {
         // fetch events from server only once
-        fetch(endpoint)
+        fetch(endpoint, {
+          credentials: "include",
+        })
           .then((res) => res.json())
           .then((data) => {
             eventsCache = data; // store them

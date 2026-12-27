@@ -65,11 +65,13 @@ class Opens
         $keywords = false,
         $distance = false,
         $latlon = false,
+        $played = false,
     ) {
         $regionSql = "";
         $top100Sql = "";
         $coursesSql = "";
         $keywordSql = "";
+        $playedSql = "";
 
         $sqlParams = [];
         $selectParams = [];
@@ -104,6 +106,22 @@ class Opens
 
             $keywordSql = " AND " . implode(" AND ", $tmp);
             unset($tmp);
+        }
+
+        if ($played) {
+            $notSql = "";
+
+            if ($played == "No") {
+                $notSql = "NOT";
+            }
+
+            $playedSql = " 
+            AND $notSql EXISTS (
+                SELECT 1 FROM usercourses
+                WHERE usercourses.userid = '{$_SESSION["username"]}'
+                AND usercourses.courseid = clubs.id
+            )
+            ";
         }
 
         if ($top100 && $top100 == "Yes") {
@@ -156,6 +174,7 @@ class Opens
         $coursesSql
         $keywordSql
         $additionalSql 
+        $playedSql
         ";
 
         $result = $dbh->query($sql);

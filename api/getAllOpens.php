@@ -1,7 +1,11 @@
 <?php
 
-header("Access-Control-Allow-Origin: *");
-header("Content-Type: application/json; charset=utf-8");
+header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Access-Control-Allow-Credentials: true");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+
+session_start();
 
 require_once "database/database.php";
 require_once "opens/opens.php";
@@ -14,6 +18,7 @@ $top100 = "";
 $keyword = "";
 $distance = "";
 $latlon = "";
+$played = "";
 
 if (isset($_GET["regions"]) && !empty($_GET["regions"])) {
     $regions = $_GET["regions"];
@@ -39,6 +44,10 @@ if (isset($_GET["latlon"]) && !empty($_GET["latlon"])) {
     $latlon = $_GET["latlon"];
 }
 
+if (isset($_GET["played"]) && !empty($_GET["played"])) {
+    $played = $_GET["played"];
+}
+
 $opens = new opens();
 $allOpens = $opens->getAllOpens(
     $database->getDatabaseConnection(),
@@ -48,6 +57,7 @@ $allOpens = $opens->getAllOpens(
     $keyword,
     $distance,
     $latlon,
+    $played,
 );
 
 echo json_encode($allOpens, JSON_INVALID_UTF8_SUBSTITUTE);
