@@ -32,16 +32,32 @@ export async function getYourInfo() {
     const coursesUserHasPlayed = await getCoursesUserHasPlayed(info.username);
     const allCourses = await getCourses();
 
+    console.log(coursesUserHasPlayed);
+    console.log(allCourses);
+
     if (coursesUserHasPlayed) {
       const numberOfCoursesPlayed = Object.keys(coursesUserHasPlayed).length;
       const totalNumberOfCourses = Object.keys(allCourses).length;
       const percentage = (numberOfCoursesPlayed / totalNumberOfCourses) * 100;
+      const percentageToUse = Math.round(percentage, 2);
+
+      content += buildCourseProgress(
+        "National",
+        numberOfCoursesPlayed,
+        totalNumberOfCourses,
+        percentageToUse,
+      );
+
+      const regionStats = getPlayedPercentageByRegion(
+        allCourses,
+        coursesUserHasPlayed,
+      );
+
+      console.log(regionStats);
 
       content += `
-    <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
-      <div class="w-full">Percentage Complete: ${Math.round(percentage, 2)}%</div>
-    </div>
-    `;
+      <div id="regionalProgressDiv" class="mt-4"></div>
+      `;
     }
 
     app.innerHTML = buildCard(
@@ -50,6 +66,13 @@ export async function getYourInfo() {
       content,
       "yourInfoDiv",
     );
+
+    const regionStats = getPlayedPercentageByRegion(
+      allCourses,
+      coursesUserHasPlayed,
+    );
+
+    displayRegionalProgress(regionStats);
 
     const data = await getRegions();
 
@@ -228,4 +251,127 @@ export function loadCourseData(coursesData) {
   setTimeout(() => {
     map.invalidateSize();
   }, 200);
+}
+
+export function getPlayedPercentageByRegion(allCourses, playedCourses) {
+  const regions = {};
+
+  const playedIds = new Set(playedCourses.map((course) => course.id));
+
+  Object.entries(allCourses).forEach(([id, course]) => {
+    const region = course.region;
+
+    if (!regions[region]) {
+      regions[region] = {
+        total: 0,
+        played: 0,
+        remaining: 0,
+        percentage: 0,
+      };
+    }
+
+    regions[region].total++;
+
+    if (playedIds.has(id)) {
+      regions[region].played++;
+    }
+  });
+
+  Object.values(regions).forEach((region) => {
+    region.remaining = region.total - region.played;
+    region.percentage = Math.round((region.played / region.total) * 100);
+  });
+
+  return regions;
+}
+
+export function displayRegionalProgress(regionStats) {
+  const container = document.getElementById("regionalProgressDiv");
+
+  const sortedRegions = Object.entries(regionStats).sort(
+    (a, b) => b[1].percentage - a[1].percentage,
+  );
+
+  const regionNames = {
+    eastlothian: "East Lothian",
+    argyllbute: "Argyll & Bute",
+  };
+
+  container.innerHTML = `
+        <h3 class="text-lg font-bold mb-4">
+            Your Regional Progress
+        </h3>
+
+        <div class="space-y-4">
+            ${sortedRegions
+              .map(([region, stats]) => {
+                const name =
+                  regionNames[region] ??
+                  region.charAt(0).toUpperCase() + region.slice(1);
+
+                return buildCourseProgress(
+                  name,
+                  stats.played,
+                  stats.total,
+                  stats.percentage,
+                );
+                return `
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-semibold">
+                                ${name}
+                            </span>
+
+                            <span class="text-sm">
+                                ${stats.played}/${stats.total} played
+                                <span class="font-bold ml-2">
+                                    ${stats.percentage}%
+                                </span>
+                            </span>
+                        </div>
+
+                        <progress
+                            class="progress ${
+                              stats.percentage === 100
+                                ? "progress-success"
+                                : "progress-info"
+                            } w-full"
+                            value="${stats.percentage}"
+                            max="100"
+                            aria-label="${name} completion">
+                        </progress>
+                    </div>
+                `;
+              })
+              .join("")}
+        </div>
+    `;
+}
+
+function buildCourseProgress(name, played, total, percentage) {
+  return `
+      <div>
+          <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold">
+                  ${name}
+              </span>
+
+              <span class="text-sm">
+                  ${played}/${total} played
+                  <span class="font-bold ml-2">
+                      ${percentage}%
+                  </span>
+              </span>
+          </div>
+
+          <progress
+              class="progress ${
+                percentage === 100 ? "progress-success" : "progress-info"
+              } w-full"
+              value="${percentage}"
+              max="100"
+              aria-label="${name} completion">
+          </progress>
+      </div>
+  `;
 }
