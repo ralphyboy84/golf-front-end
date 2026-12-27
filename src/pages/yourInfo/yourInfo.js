@@ -32,9 +32,6 @@ export async function getYourInfo() {
     const coursesUserHasPlayed = await getCoursesUserHasPlayed(info.username);
     const allCourses = await getCourses();
 
-    console.log(coursesUserHasPlayed);
-    console.log(allCourses);
-
     if (coursesUserHasPlayed) {
       const numberOfCoursesPlayed = Object.keys(coursesUserHasPlayed).length;
       const totalNumberOfCourses = Object.keys(allCourses).length;
@@ -47,13 +44,6 @@ export async function getYourInfo() {
         totalNumberOfCourses,
         percentageToUse,
       );
-
-      const regionStats = getPlayedPercentageByRegion(
-        allCourses,
-        coursesUserHasPlayed,
-      );
-
-      console.log(regionStats);
 
       content += `
       <div id="regionalProgressDiv" class="mt-4"></div>
@@ -315,33 +305,6 @@ export function displayRegionalProgress(regionStats) {
                   stats.total,
                   stats.percentage,
                 );
-                return `
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="font-semibold">
-                                ${name}
-                            </span>
-
-                            <span class="text-sm">
-                                ${stats.played}/${stats.total} played
-                                <span class="font-bold ml-2">
-                                    ${stats.percentage}%
-                                </span>
-                            </span>
-                        </div>
-
-                        <progress
-                            class="progress ${
-                              stats.percentage === 100
-                                ? "progress-success"
-                                : "progress-info"
-                            } w-full"
-                            value="${stats.percentage}"
-                            max="100"
-                            aria-label="${name} completion">
-                        </progress>
-                    </div>
-                `;
               })
               .join("")}
         </div>
