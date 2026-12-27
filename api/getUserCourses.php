@@ -22,7 +22,7 @@ if ($_SERVER["HTTP_HOST"] == "localhost") {
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
 $sql = "
-SELECT userid, id, region
+SELECT userid, id, region, coursetype, 9holes, category
 FROM usercourses, clubs
 WHERE userid = '{$_GET["username"]}'
 AND usercourses.courseid = clubs.id

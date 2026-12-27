@@ -47,6 +47,8 @@ export async function getYourInfo() {
 
       content += `
       <div id="regionalProgressDiv" class="mt-4"></div>
+      <div id="display9HoleProgress" class="mt-4"></div>
+      <div id="displayLinksCourseProgress" class="mt-4"></div>
       `;
     }
 
@@ -62,7 +64,21 @@ export async function getYourInfo() {
       coursesUserHasPlayed,
     );
 
+    const nineHoleStats = getPlayedPercentageBy9Holes(
+      allCourses,
+      coursesUserHasPlayed,
+    );
+
+    const linksCourseStats = getPlayedPercentageByLinksNoLinks(
+      allCourses,
+      coursesUserHasPlayed,
+    );
+
+    console.log(coursesUserHasPlayed);
+
     displayRegionalProgress(regionStats);
+    display9HoleProgress(nineHoleStats);
+    displayLinksCourseProgress(linksCourseStats);
 
     const data = await getRegions();
 
@@ -243,6 +259,54 @@ export function loadCourseData(coursesData) {
   }, 200);
 }
 
+export function getPlayedPercentageBy9Holes(allCourses, playedCourses) {
+  const playedIds = new Set(playedCourses.map((course) => course.id));
+
+  let total = 0;
+  let played = 0;
+
+  Object.entries(allCourses).forEach(([id, course]) => {
+    if (Number(course.nineHoler) === 1) {
+      total++;
+
+      if (playedIds.has(id)) {
+        played++;
+      }
+    }
+  });
+
+  return {
+    total,
+    played,
+    remaining: total - played,
+    percentage: total ? Math.round((played / total) * 100) : 0,
+  };
+}
+
+export function getPlayedPercentageByLinksNoLinks(allCourses, playedCourses) {
+  const playedIds = new Set(playedCourses.map((course) => course.id));
+
+  let total = 0;
+  let played = 0;
+
+  Object.entries(allCourses).forEach(([id, course]) => {
+    if (String(course.coursetype) === "links") {
+      total++;
+
+      if (playedIds.has(id)) {
+        played++;
+      }
+    }
+  });
+
+  return {
+    total,
+    played,
+    remaining: total - played,
+    percentage: total ? Math.round((played / total) * 100) : 0,
+  };
+}
+
 export function getPlayedPercentageByRegion(allCourses, playedCourses) {
   const regions = {};
 
@@ -309,6 +373,40 @@ export function displayRegionalProgress(regionStats) {
               .join("")}
         </div>
     `;
+}
+
+export function display9HoleProgress(stats) {
+  const container = document.getElementById("display9HoleProgress");
+
+  container.innerHTML = `
+    <h3 class="text-lg font-bold mb-4">
+      Your 9 Hole Course Progress
+    </h3>
+
+    ${buildCourseProgress(
+      "Scotland",
+      stats.played,
+      stats.total,
+      stats.percentage,
+    )}
+  `;
+}
+
+export function displayLinksCourseProgress(stats) {
+  const container = document.getElementById("displayLinksCourseProgress");
+
+  container.innerHTML = `
+    <h3 class="text-lg font-bold mb-4">
+      Your Links Course Progress
+    </h3>
+
+    ${buildCourseProgress(
+      "Scotland",
+      stats.played,
+      stats.total,
+      stats.percentage,
+    )}
+  `;
 }
 
 function buildCourseProgress(name, played, total, percentage) {
