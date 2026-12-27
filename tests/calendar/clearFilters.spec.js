@@ -19,6 +19,11 @@ describe("clearFilters", () => {
         <option value="" selected>Select...</option>
         <option value="carnoustie" selected>Carnoustie</option>
       </select>
+      <select id="played">
+        <option value="" selected>Select...</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select>
       <input type="checkbox" id="useYourLocationForOpenFiltering" checked />
       <div id="showHowManyMilesDiv"></div>
     `;
@@ -30,6 +35,7 @@ describe("clearFilters", () => {
     expect(document.getElementById("top100Filter").value).toBe("");
     expect(document.getElementById("regionFilter").value).toBe("");
     expect(document.getElementById("courseListSelect").value).toBe("");
+    expect(document.getElementById("played").value).toBe("");
   });
 
   it("should uncheck the checkbox", () => {
