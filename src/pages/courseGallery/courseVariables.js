@@ -730,6 +730,7 @@ const powfoot = ["-1", "-2", "-3", "-4", "-5", "-6", "-7", "-8", "-9"];
 const lockerbie = ["-1", "-2", "-3", "-4", "-5", "-6", "-7"];
 const HoddomCastle = ["-1", "-2", "-3", "-4", "-5", "-6", "-7", "-8", "-9"];
 const ladybank = ["-1", "-2", "-3", "-4", "-5", "-6", "-7", "-8", "-9"];
+const abernethy = ["1", "2"];
 
 export const images = {
   boatofgarten,
@@ -793,4 +794,5 @@ export const images = {
   lockerbie,
   HoddomCastle,
   ladybank,
+  abernethy,
 };

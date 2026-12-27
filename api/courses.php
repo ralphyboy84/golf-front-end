@@ -278,6 +278,7 @@ if ($result->num_rows > 0) {
             "ralph_recommends" => $row["ralph_recommends"],
             "opens" => $row["opens"],
             "nineHoler" => $row["9holes"],
+            "instagram_reel" => $row["instagram_reel"],
             "loggedIn" => $loggedIn,
         ];
 

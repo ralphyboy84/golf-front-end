@@ -84,6 +84,19 @@ export async function viewCourse(courseId) {
   </p>
   `;
 
+  if (club.instagram_reel) {
+    content += `
+    <h5 class="card-title mb-2.5 text-gray-900">Every Hole in 60 Seconds</h5>
+    <div class="w-full max-w-md mx-auto">
+      <blockquote
+          class="instagram-media"
+          data-instgrm-permalink="${club.instagram_reel}"
+          data-instgrm-version="14">
+      </blockquote>
+    </div>
+    `;
+  }
+
   if (club.youtube) {
     content += `
     <h5 class="card-title mb-2.5 text-gray-900">YouTube</h5>
@@ -215,10 +228,16 @@ export async function viewCourse(courseId) {
 
   document.getElementById("app").innerHTML = card;
 
+  // Process Facebook embeds
   if (window.FB) {
     if (document.getElementById("facebookEmbed")) {
       window.FB.XFBML.parse();
     }
+  }
+
+  // Process Instagram reels
+  if (club.instagram_reel) {
+    window.instgrm?.Embeds.process();
   }
 }
 
