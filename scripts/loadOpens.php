@@ -78,6 +78,8 @@ if ($_GET["load"] == "clubv1") {
                         );
                     }
                 }
+            } else {
+                echo "No data found for: {$row["id"]}<br>";
             }
         }
     }
@@ -204,6 +206,8 @@ if ($_GET["load"] == "intelligent") {
                         );
                     }
                 }
+            } else {
+                echo "No data found for: {$row["id"]}<br>";
             }
         }
     }
@@ -233,6 +237,8 @@ if ($_GET["load"] == "masters") {
                 false,
             );
         }
+    } else {
+        echo "No data found for: {$row["id"]}<br>";
     }
 }
 
@@ -256,7 +262,7 @@ if ($_GET["load"] == "dotgolf") {
             $DotGolfCall = new DotGolfCall();
             $opens = $DotGolfCall->getAllOpensForCourse($row["clubId"]);
 
-            if ($opens["Competitions"]) {
+            if (isset($opens["Competitions"])) {
                 foreach ($opens["Competitions"] as $open) {
                     if (
                         $open["EntryFeeVisitor"] ||
@@ -279,8 +285,12 @@ if ($_GET["load"] == "dotgolf") {
                             1,
                             false,
                         );
+
+                        echo $row["id"] . $open["CompetitionName"] . "<br>";
                     }
                 }
+            } else {
+                echo "No data found for: {$row["id"]}<br>";
             }
         }
     }
