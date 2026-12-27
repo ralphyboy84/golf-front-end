@@ -23,7 +23,11 @@ import {
   markCourseAsPlayed,
   markCourseAsNotPlayed,
 } from "../pages/courseDirectory/coursePlayed.js";
-import { filterMap, clearFiltersForMap } from "../pages/yourInfo/yourInfo.js";
+import {
+  filterMap,
+  clearFiltersForMap,
+  filterMapFromProgress,
+} from "../pages/yourInfo/yourInfo.js";
 import { getSelectValues } from "../pages/dayAvailability";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -334,6 +338,19 @@ document.addEventListener("DOMContentLoaded", () => {
         .getAttribute("data-courseid");
 
       markCourseAsNotPlayed(courseid);
+    }
+
+    if (event.target.closest(".filterProgressMap")) {
+      event.preventDefault();
+      const type = event.target
+        .closest(".filterProgressMap")
+        .getAttribute("data-type");
+
+      const value = event.target
+        .closest(".filterProgressMap")
+        .getAttribute("data-value");
+
+      filterMapFromProgress(type, value);
     }
   });
 

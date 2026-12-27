@@ -25,3 +25,31 @@ body {
   pointer-events: none; /* This is the "magic" line that stops clicking */
   cursor: wait;
 }
+
+.course-cluster {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.course-cluster-inner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.custom-course-cluster {
+  background: transparent;
+  border: none;
+}

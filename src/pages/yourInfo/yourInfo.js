@@ -16,6 +16,7 @@ import {
   getRegionSelect,
 } from "../../pages/components";
 import { populateSelectOptionsForRegionFilter } from "../../pages/selectBoxes";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 
 export async function getYourInfo() {
   const info = await getLoggedInUserInfo();
@@ -49,6 +50,7 @@ export async function getYourInfo() {
       <div id="regionalProgressDiv" class="mt-4"></div>
       <div id="display9HoleProgress" class="mt-4"></div>
       <div id="displayLinksCourseProgress" class="mt-4"></div>
+      <div id="displayRalphRecommendsProgress" class="mt-4"></div>
       `;
     }
 
@@ -74,11 +76,15 @@ export async function getYourInfo() {
       coursesUserHasPlayed,
     );
 
-    console.log(coursesUserHasPlayed);
+    const ralphRecommends = getPlayedPercentageByRalphRecommends(
+      allCourses,
+      coursesUserHasPlayed,
+    );
 
     displayRegionalProgress(regionStats);
     display9HoleProgress(nineHoleStats);
     displayLinksCourseProgress(linksCourseStats);
+    displayRalphRecommendsProgress(ralphRecommends);
 
     const data = await getRegions();
 
@@ -181,6 +187,20 @@ export async function filterMap() {
   loadCourseData(coursesData);
 }
 
+export async function filterMapFromProgress(area, value) {
+  map.remove();
+
+  const mapDiv = document.getElementById("map");
+  mapDiv.innerHTML = "";
+
+  const courseParams = {
+    [area]: value,
+  };
+
+  const coursesData = await getCourses(courseParams);
+  loadCourseData(coursesData);
+}
+
 export function loadCourseData(coursesData) {
   // 5. Initialize the map (Center it between your points)
   // Format: [Latitude, Longitude], Zoom Level
@@ -188,7 +208,7 @@ export function loadCourseData(coursesData) {
 
   // 6. Add the OpenStreetMap "Tiles" (The actual map imagery)
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 8,
+    maxZoom: 19,
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
@@ -239,20 +259,56 @@ export function loadCourseData(coursesData) {
   });
 
   // 2. Add the GeoJSON layer to the map
-  L.geoJSON(myData, {
-    // This part creates the red balloon
+  const markers = new MarkerClusterGroup({
+    showCoverageOnHover: false,
+    zoomToBoundsOnClick: true,
+    spiderfyOnMaxZoom: true,
+    maxClusterRadius: 50,
+
+    iconCreateFunction: function (cluster) {
+      const children = cluster.getAllChildMarkers();
+      const total = children.length;
+
+      const played = children.filter(
+        (marker) => Number(marker.feature?.properties?.hasPlayed) === 1,
+      ).length;
+
+      const percentage = (played / total) * 100;
+
+      return L.divIcon({
+        html: `
+        <div class="course-cluster"
+          style="background: conic-gradient(
+            #3182ce ${percentage}%,
+            #dc4545 ${percentage}%
+          );">
+          <div class="course-cluster-inner">
+            ${played}/${total}
+          </div>
+        </div>
+      `,
+        className: "custom-course-cluster",
+        iconSize: [48, 48],
+        iconAnchor: [24, 24],
+      });
+    },
+  });
+
+  const courseLayer = L.geoJSON(myData, {
     pointToLayer: function (feature, latlng) {
-      if (feature.properties.hasPlayed === 1) {
+      if (Number(feature.properties.hasPlayed) === 1) {
         return L.marker(latlng, { icon: blueIcon });
       } else {
         return L.marker(latlng, { icon: redIcon });
       }
     },
     onEachFeature: function (feature, layer) {
-      // This automatically creates a popup using the "city" property
       layer.bindPopup(feature.properties.city);
     },
-  }).addTo(map);
+  });
+
+  markers.addLayer(courseLayer);
+  map.addLayer(markers);
 
   setTimeout(() => {
     map.invalidateSize();
@@ -291,6 +347,33 @@ export function getPlayedPercentageByLinksNoLinks(allCourses, playedCourses) {
 
   Object.entries(allCourses).forEach(([id, course]) => {
     if (String(course.coursetype) === "links") {
+      total++;
+
+      if (playedIds.has(id)) {
+        played++;
+      }
+    }
+  });
+
+  return {
+    total,
+    played,
+    remaining: total - played,
+    percentage: total ? Math.round((played / total) * 100) : 0,
+  };
+}
+
+export function getPlayedPercentageByRalphRecommends(
+  allCourses,
+  playedCourses,
+) {
+  const playedIds = new Set(playedCourses.map((course) => course.id));
+
+  let total = 0;
+  let played = 0;
+
+  Object.entries(allCourses).forEach(([id, course]) => {
+    if (Number(course.ralph_recommends) === 1) {
       total++;
 
       if (playedIds.has(id)) {
@@ -368,6 +451,8 @@ export function displayRegionalProgress(regionStats) {
                   stats.played,
                   stats.total,
                   stats.percentage,
+                  "region",
+                  region,
                 );
               })
               .join("")}
@@ -388,6 +473,27 @@ export function display9HoleProgress(stats) {
       stats.played,
       stats.total,
       stats.percentage,
+      "nineHoles",
+      "Yes",
+    )}
+  `;
+}
+
+export function displayRalphRecommendsProgress(stats) {
+  const container = document.getElementById("displayRalphRecommendsProgress");
+
+  container.innerHTML = `
+    <h3 class="text-lg font-bold mb-4">
+      Your Ralph Recommends Progress
+    </h3>
+
+    ${buildCourseProgress(
+      "Scotland",
+      stats.played,
+      stats.total,
+      stats.percentage,
+      "ralphRecommends",
+      "Yes",
     )}
   `;
 }
@@ -405,13 +511,15 @@ export function displayLinksCourseProgress(stats) {
       stats.played,
       stats.total,
       stats.percentage,
+      "links",
+      "Yes",
     )}
   `;
 }
 
-function buildCourseProgress(name, played, total, percentage) {
+function buildCourseProgress(name, played, total, percentage, type, id) {
   return `
-      <div>
+      <div data-type='${type}' data-value='${id}' class='filterProgressMap'>
           <div class="flex justify-between items-center mb-1">
               <span class="font-semibold">
                   ${name}
