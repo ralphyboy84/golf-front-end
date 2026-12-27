@@ -103,7 +103,7 @@ if ($_GET["load"] == "brs") {
             $opens = $BRSCall->getAllOpensForCourse($row["id"]);
             $opens = json_decode($opens, 1);
 
-            if ($opens["data"]) {
+            if (isset($opens["data"])) {
                 foreach ($opens["data"] as $open) {
                     echo $row["id"] . $open["name"] . "<br>";
                     $slotsAvailable = "No";
@@ -135,6 +135,8 @@ if ($_GET["load"] == "brs") {
                         $slotsAvailable,
                     );
                 }
+            } else {
+                echo "No data found for: {$row["id"]}<br>";
             }
         }
     }
