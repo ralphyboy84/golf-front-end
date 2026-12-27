@@ -98,6 +98,26 @@ test("Check logged in ok and your info showing", async ({ page }) => {
     });
   });
 
+  await page.route("**/api/getUserCourses.php*", async (route) => {
+    let body = {};
+
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    });
+  });
+
+  await page.route("**/api/getCourses.php*", async (route) => {
+    let body = {};
+
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    });
+  });
+
   // Expect a title "to contain" a substring.
   await page.click("#userDropDown");
   await page.click("#logIn");
