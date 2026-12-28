@@ -23,3 +23,41 @@ if (loggedIn.username) {
 } else {
   getLogOutButtons();
 }
+
+function highlightActiveNavigation() {
+  const currentPath = window.location.pathname;
+
+  document.querySelectorAll(".navigation-menu a").forEach((link) => {
+    const linkPath = link.getAttribute("href");
+
+    const isActive =
+      linkPath === currentPath ||
+      (linkPath === "/courseDirectory" &&
+        currentPath.startsWith("/viewCourse/"));
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+highlightActiveNavigation();
+
+document.querySelectorAll(".navbar .dropdown").forEach((dropdown) => {
+  dropdown.addEventListener("focusin", highlightActiveNavigation);
+  dropdown.addEventListener("pointerdown", highlightActiveNavigation);
+});
+
+window.addEventListener("popstate", highlightActiveNavigation);
+
+document.querySelectorAll(".navigation-menu a").forEach((link) => {
+  link.addEventListener("click", () => {
+    const dropdown = link.closest(".dropdown");
+
+    if (dropdown.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  });
+});

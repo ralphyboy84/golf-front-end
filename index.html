@@ -33,7 +33,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
-                d="M4 6h16M4 12h16M4 18h7"
+                d="M4 6h16M4 12h16M4 18h16"
               />
             </svg>
           </div>
@@ -41,79 +41,59 @@
           <!-- Dropdown Menu -->
           <ul
             tabindex="-1"
-            class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-60 p-2 shadow border border-base-300"
+            class="menu dropdown-content bg-white z-50 mt-3 navigation-menu"
           >
             <li>
-              <a id="home" href="/" data-navigo class="text-base"
-                ><img src="/images/icons/home.png" class="h-4 w-4" />Home</a
-              >
+              <a id="home" href="/" data-navigo>
+                <i class="bi bi-house" aria-hidden="true"></i>
+                Home
+              </a>
             </li>
+
+            <li class="navigation-divider" role="separator"></li>
+
             <li>
-              <a id="buildATrip" href="/trip" data-navigo class="text-base"
-                ><img src="/images/icons/golf.png" class="h-4 w-4" />Build a
-                Trip</a
-              >
+              <a id="buildATrip" href="/trip" data-navigo>
+                <i class="bi bi-map" aria-hidden="true"></i>
+                Build a Trip
+              </a>
             </li>
+
             <li>
-              <a
-                id="previousTrips"
-                href="/previousTrips"
-                data-navigo
-                class="text-base"
-                ><img src="/images/icons/time.png" class="h-4 w-4" />Previous
-                Trip Searches</a
-              >
+              <a id="previousTrips" href="/previousTrips" data-navigo>
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                Previous Trip Searches
+              </a>
             </li>
+
             <li>
-              <a
-                id="openSearcher"
-                href="/openSearcher"
-                data-navigo
-                class="text-base"
-                ><img src="/images/icons/calendar-1.png" class="h-4 w-4" />Open
-                Finder</a
-              >
+              <a id="openSearcher" href="/openSearcher" data-navigo>
+                <i class="bi bi-trophy" aria-hidden="true"></i>
+                Open Finder
+              </a>
             </li>
-            <!-- <li>
-              <a
-                id="dayAvailability"
-                href="/dayAvailability"
-                data-navigo
-                class="text-base"
-                ><i class="bi bi-graph-up"></i>Day Availability</a
-              >
-            </li> -->
+
             <li>
-              <a
-                id="bookARound"
-                href="/bookARound"
-                data-navigo
-                class="text-base"
-                ><img src="/images/icons/golf-1.png" class="h-4 w-4" />Book a
-                Round</a
-              >
+              <a id="bookARound" href="/bookARound" data-navigo>
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                Book a Round
+              </a>
             </li>
+
+            <li class="navigation-divider" role="separator"></li>
+
             <li>
-              <a
-                id="courseDirectory"
-                href="/courseDirectory"
-                data-navigo
-                class="text-base"
-                ><img src="/images/icons/flag.png" class="h-4 w-4" />Course
-                Directory</a
-              >
+              <a id="courseDirectory" href="/courseDirectory" data-navigo>
+                <i class="bi bi-flag" aria-hidden="true"></i>
+                Course Directory
+              </a>
             </li>
+
             <li>
-              <a
-                id="leaderBoard"
-                href="/leaderBoard"
-                data-navigo
-                class="text-base"
-                ><img
-                  src="/images/icons/podium.png"
-                  class="h-4 w-4"
-                />Leaderboard</a
-              >
+              <a id="leaderBoard" href="/leaderBoard" data-navigo>
+                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                Leaderboard
+              </a>
             </li>
           </ul>
         </div>
@@ -163,27 +143,34 @@
 
           <ul
             tabindex="-1"
-            class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-40 p-2 shadow border border-base-300"
+            class="menu dropdown-content bg-white z-50 mt-3 navigation-menu account-menu"
           >
             <li id="logInLi">
-              <a id="logIn" href="/logIn" data-navigo class="text-base"
-                ><i class="bi bi-box-arrow-in-right"></i>Log In</a
-              >
+              <a id="logIn" href="/logIn" data-navigo>
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                Log In
+              </a>
             </li>
+
             <li id="signUpLi">
-              <a id="signUp" href="/signUp" data-navigo class="text-base"
-                ><i class="bi bi-person-plus"></i>Sign Up</a
-              >
+              <a id="signUp" href="/signUp" data-navigo>
+                <i class="bi bi-person-plus" aria-hidden="true"></i>
+                Sign Up
+              </a>
             </li>
+
             <li id="yourInfoLi" class="hidden">
-              <a id="yourInfo" href="/yourInfo" data-navigo class="text-base"
-                ><i class="bi bi-person"></i>Your Info</a
-              >
+              <a id="yourInfo" href="/yourInfo" data-navigo>
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                Your Info
+              </a>
             </li>
+
             <li id="logOutLi" class="hidden">
-              <a id="logOut" href="/logOut" data-navigo class="text-base"
-                ><i class="bi bi-reply"></i>Log Out</a
-              >
+              <a id="logOut" href="/logOut" data-navigo>
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                Log Out
+              </a>
             </li>
           </ul>
         </div>

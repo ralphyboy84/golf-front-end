@@ -67,3 +67,100 @@ body {
 .ts-dropdown .dropdown-input:focus {
   border-color: #3182ce;
 }
+
+/* Navigation dropdowns */
+
+.navigation-menu {
+  width: 265px;
+  max-width: calc(100vw - 3rem);
+  padding: 8px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Individual menu items */
+
+.navigation-menu li a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1e293b;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Navigation icons */
+
+.navigation-menu li a i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  flex-shrink: 0;
+  font-size: 19px;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+/* Hover and keyboard focus */
+
+.navigation-menu li a:hover,
+.navigation-menu li a:focus-visible {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.navigation-menu li a:hover i,
+.navigation-menu li a:focus-visible i {
+  color: #2563eb;
+}
+
+/* Currently selected page */
+
+.navigation-menu li a[aria-current="page"] {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.navigation-menu li a[aria-current="page"] i {
+  color: #2563eb;
+}
+
+/* Menu dividers */
+
+.navigation-menu .navigation-divider {
+  display: block;
+  height: 1px;
+  min-height: 1px;
+  margin: 6px 14px;
+  background-color: #e2e8f0;
+  pointer-events: none;
+}
+
+/* Account dropdown */
+
+.navigation-menu.account-menu {
+  width: 190px;
+}
+
+/* Log out hover */
+
+.navigation-menu #logOut:hover {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.navigation-menu #logOut:hover i {
+  color: #dc2626;
+}

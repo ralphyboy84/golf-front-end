@@ -64,7 +64,7 @@ export async function courseDirectory() {
   });
 
   // Initialise searchable dropdown
-  new TomSelect(select, {
+  const courseSelect = new TomSelect(select, {
     create: false,
     maxOptions: null,
     maxItems: 1,
@@ -86,7 +86,22 @@ export async function courseDirectory() {
         `;
       },
     },
+    onChange: function (value) {
+      history.replaceState(
+        {
+          ...history.state,
+          selectedDirectoryCourse: value,
+        },
+        "",
+      );
+    },
   });
+
+  const previousCourse = history.state?.selectedDirectoryCourse;
+
+  if (previousCourse && courseSelect.options[previousCourse]) {
+    courseSelect.setValue(previousCourse, true);
+  }
 }
 
 export async function viewCourse(courseId) {
@@ -187,7 +202,7 @@ export async function viewCourse(courseId) {
 
   if (club.ralph_recommends == 1) {
     ralph_recommends = `
-    <span id="ralphRecommends" class='badge badge-primary cursor-pointer cdModal' data-toShow=ralphRecommends data-courseid=${firstKey}><i class="fa-solid fa-star"></i>Ralph Recomends</span>
+    <span id="ralphRecommends" class='badge badge-primary cursor-pointer cdModal' data-toShow=ralphRecommends data-courseid=${firstKey}><i class="fa-solid fa-star"></i>Ralph Recommends</span>
     `;
   }
 
