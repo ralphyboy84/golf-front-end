@@ -53,3 +53,17 @@ body {
   background: transparent;
   border: none;
 }
+
+.ts-dropdown .dropdown-input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #f9fafb;
+  outline: none;
+}
+
+.ts-dropdown .dropdown-input:focus {
+  border-color: #3182ce;
+}

@@ -6,6 +6,8 @@ import {
   getModal,
 } from "../pages/components";
 import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
+import TomSelect from "tom-select";
+import "tom-select/dist/css/tom-select.css";
 
 export async function courseDirectory() {
   const courses = await getFullCourseList();
@@ -16,16 +18,27 @@ export async function courseDirectory() {
   );
 
   const content = `
-  <input type='hidden' id='days' value='1' />
-  <p class="mb-4">Use our course directory to view any golf course in Scotland.</p>
-  <div class="grid grid-cols-2 gap-4 items-center w-full mb-4">
-    <div class="w-full">Courses:</div>
-    <div class="w-full"><select id='courseDirectoryListSelect' class="select max-w-sm appearance-none bg-gray-50 text-gray-900" aria-label="select"><option value=''>Select....</option></select></div>
-  </div> 
-  ${noCourseAlertMsg}
-  <div class="card-actions justify-center">
-    <a id="viewCourse" class="btn btn-primary">View Course</a>
-  </div>
+    <input type="hidden" id="days" value="1" />
+
+    <p class="mb-4">
+      Use our course directory to view any golf course in Scotland.
+    </p>
+
+    <div class="w-full mb-4">
+      <label for="courseDirectoryListSelect" class="block mb-2 font-semibold">
+        Courses:
+      </label>
+
+      <select id="courseDirectoryListSelect" class="w-full">
+        <option value="">Search or select a course...</option>
+      </select>
+    </div>
+
+    ${noCourseAlertMsg}
+
+    <div class="card-actions justify-center">
+      <a id="viewCourse" class="btn btn-primary">View Course</a>
+    </div>
   `;
 
   document.getElementById("app").innerHTML =
@@ -34,21 +47,45 @@ export async function courseDirectory() {
       "Course Directory",
       content,
       "courseDirectoryHeader",
-    ) + `  <div id='resultsDiv' class='pt-4'></div>`;
+    ) + `<div id="resultsDiv" class="pt-4"></div>`;
 
   const select = document.getElementById("courseDirectoryListSelect");
 
   Object.entries(courses).forEach(([key, club]) => {
     const option = document.createElement("option");
 
-    option.value = key; // you can use key or club.courseId etc
-    option.textContent = club.name; // what the user sees
+    option.value = key;
+    option.textContent = club.name;
 
-    // Optional: store extra info as data attributes
     option.dataset.lat = club.location.lat;
     option.dataset.lon = club.location.lon;
 
     select.appendChild(option);
+  });
+
+  // Initialise searchable dropdown
+  new TomSelect(select, {
+    create: false,
+    maxOptions: null,
+    maxItems: 1,
+    openOnFocus: true,
+    highlight: true,
+    placeholder: "Search or select a course...",
+    searchField: ["text"],
+    sortField: {
+      field: "text",
+      direction: "asc",
+    },
+    plugins: ["dropdown_input", "clear_button"],
+    render: {
+      no_results: function () {
+        return `
+          <div class="p-3 text-gray-500">
+            No courses found
+          </div>
+        `;
+      },
+    },
   });
 }
 
