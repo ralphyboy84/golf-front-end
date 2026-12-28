@@ -12,8 +12,6 @@ Need a better error message for courses that dont allow online booking but do al
 
 Need to checking bookingOpen flag on intelligent golf opens
 
-look at this open https://howdidido-whs.clubv1.com/hdidbooking/open?token=II48002E14O714IOI0&cid=3664174&rnd=1
-
 none of the dotgolf opens work
 
 irvine does not use howdidido hub
@@ -22,13 +20,8 @@ moray new also has opens on it
 
 dotgolf appears to have a competitions for this day section on the tee booker
 
--- mysql
-UPDATE clubs
-SET location = ST_SRID(POINT(lon, lat), 4326)
-WHERE lat <> 0
-AND lon <> 0;
-
 -- mariadb
+-- use this query to update the location info
 UPDATE clubs
 SET location = ST_GeomFromText(CONCAT('POINT(', lon, ' ', lat, ')'), 4326)
 WHERE lat <> 0
@@ -75,7 +68,7 @@ Credits
 
 look at open route service
 
-prestonfield mapping info wrong
+prestonfield mapping info wrong - need to update distance table
 
 have a look at the phpunit gitlhub actions job to include phpunit
 
@@ -84,10 +77,3 @@ have a look at the phpunit gitlhub actions job to include phpunit
         with:
           php-version: 8.3
           tools: phpunit  # This puts phpunit in your PATH automatically
-
-          Greenburn not in Pauls list
-          killin not in pauls list
-
-forfar using intelligent golf
-carradale using dotgolf
-look at hirsel

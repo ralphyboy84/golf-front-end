@@ -33,21 +33,11 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
-
-      - name: Download PHPUnit
-        run: |
-          ls 
-          pwd
-          wget https://phar.phpunit.de/phpunit-10.phar
-          chmod +x phpunit-10.phar 
-          php phpunit-10.phar --version
+          php-version: "8.3"
+          tools: phpunit:10
 
       - name: Run tests
-        run: |
-          ls
-          pwd
-          php phpunit-10.phar tests_php
+        run: phpunit tests_php
 
   vite:
     runs-on: ubuntu-latest
