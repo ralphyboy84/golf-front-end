@@ -17,6 +17,7 @@ import {
 } from "../../pages/components";
 import { populateSelectOptionsForRegionFilter } from "../../pages/selectBoxes";
 import { MarkerClusterGroup } from "leaflet.markercluster";
+import { router } from "../../router";
 
 export async function getYourInfo() {
   const info = await getLoggedInUserInfo();
@@ -126,12 +127,35 @@ export async function getYourInfo() {
 }
 
 async function loadUserMap() {
-  const coursesData = await getCourses();
-  loadCourseData(coursesData);
+  const savedState = history.state?.mapState;
+
+  activeMapFilters = savedState?.filters ?? {};
+
+  if (savedState) {
+    restoreMapFilters(activeMapFilters);
+
+    document.getElementById("openFilters").open = savedState.filtersOpen;
+  }
+
+  const coursesData = Object.keys(activeMapFilters).length
+    ? await getCourses(activeMapFilters)
+    : await getCourses();
+
+  loadCourseData(coursesData, savedState);
 }
 
 export async function clearFiltersForMap() {
   map.remove();
+  activeMapFilters = {};
+
+  history.replaceState(
+    {
+      ...history.state,
+      mapState: null,
+    },
+    "",
+    window.location.href,
+  );
   loadUserMap();
 
   document.getElementById("top100Filter").value = "";
@@ -140,9 +164,11 @@ export async function clearFiltersForMap() {
   document.getElementById("ralphRecommends").value = "";
   document.getElementById("linksCourses").value = "";
   document.getElementById("mapCourseCategory").value = "";
+  document.getElementById("played").value = "";
 }
 
 var map;
+let activeMapFilters = {};
 
 export async function filterMap() {
   const top100 = document.getElementById("top100Filter").value;
@@ -183,6 +209,7 @@ export async function filterMap() {
     played,
   };
 
+  activeMapFilters = courseParams;
   const coursesData = await getCourses(courseParams);
   loadCourseData(coursesData);
 }
@@ -197,14 +224,21 @@ export async function filterMapFromProgress(area, value) {
     [area]: value,
   };
 
+  activeMapFilters = courseParams;
   const coursesData = await getCourses(courseParams);
   loadCourseData(coursesData);
 }
 
-export function loadCourseData(coursesData) {
+export function loadCourseData(coursesData, savedState = null) {
   // 5. Initialize the map (Center it between your points)
   // Format: [Latitude, Longitude], Zoom Level
-  map = L.map("map").setView([57.3986, -4.05871], 5);
+  const center = savedState
+    ? [savedState.lat, savedState.lng]
+    : [57.3986, -4.05871];
+
+  const zoom = savedState?.zoom ?? 5;
+
+  map = L.map("map").setView(center, zoom);
 
   // 6. Add the OpenStreetMap "Tiles" (The actual map imagery)
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -218,8 +252,8 @@ export function loadCourseData(coursesData) {
   for (let x in coursesData) {
     const courseData = {
       type: "Feature",
+      id: x,
       properties: {
-        city: coursesData[x].name,
         hasPlayed: coursesData[x].played ?? 0,
       },
       geometry: {
@@ -303,7 +337,14 @@ export function loadCourseData(coursesData) {
       }
     },
     onEachFeature: function (feature, layer) {
-      layer.bindPopup(feature.properties.city);
+      layer.bindPopup(
+        () => buildCoursePopup(feature.id, coursesData[feature.id]),
+        {
+          minWidth: 170,
+          maxWidth: 230,
+          offset: [0, -38],
+        },
+      );
     },
   });
 
@@ -312,6 +353,27 @@ export function loadCourseData(coursesData) {
 
   setTimeout(() => {
     map.invalidateSize();
+
+    if (savedState) {
+      window.scrollTo({
+        top: savedState.scrollPosition,
+        behavior: "instant",
+      });
+
+      if (savedState.courseId != null) {
+        const selectedMarker = courseLayer
+          .getLayers()
+          .find(
+            (layer) => String(layer.feature.id) === String(savedState.courseId),
+          );
+
+        if (selectedMarker) {
+          markers.zoomToShowLayer(selectedMarker, () => {
+            selectedMarker.openPopup();
+          });
+        }
+      }
+    }
   }, 200);
 }
 
@@ -543,4 +605,103 @@ function buildCourseProgress(name, played, total, percentage, type, id) {
           </progress>
       </div>
   `;
+}
+
+export function buildCoursePopup(id, course) {
+  const popup = document.createElement("div");
+
+  // Course name
+  const title = document.createElement("button");
+
+  title.type = "button";
+  title.className =
+    "block w-full py-2 pr-2 text-left text-base font-bold leading-tight text-blue-800 underline underline-offset-2 cursor-pointer";
+
+  title.textContent = course.name;
+
+  title.addEventListener("click", () => {
+    saveMapState(id);
+    router.navigate(`/viewCourse/${encodeURIComponent(id)}`);
+  });
+
+  // Course details
+  const details = document.createElement("div");
+
+  details.className = "text-sm text-slate-600 capitalize";
+
+  const holes = {
+    0: "18 Holes",
+    1: "9 Holes",
+  }[course.nineHoler];
+
+  details.textContent = [
+    course.region,
+    course.coursetype === "links" ? "Links" : "",
+    holes,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // Played status
+  const status = document.createElement("div");
+  const played = Number(course.played) === 1;
+
+  status.className = played
+    ? "mt-2 font-semibold text-blue-700"
+    : "mt-2 font-semibold text-red-700";
+
+  status.textContent = played ? "✓ Played" : "Not Played";
+
+  popup.append(title, details, status);
+
+  // Top 100 badge
+  if (Number(course.top100) === 1) {
+    const badge = document.createElement("span");
+
+    badge.className = "ml-3 text-amber-800";
+    badge.textContent = "★ Top 100";
+
+    status.append(badge);
+  }
+
+  return popup;
+}
+
+function saveMapState(courseId) {
+  const center = map.getCenter();
+
+  const mapState = {
+    lat: center.lat,
+    lng: center.lng,
+    zoom: map.getZoom(),
+    filters: activeMapFilters,
+    filtersOpen: document.getElementById("openFilters").open,
+    scrollPosition: window.scrollY,
+    courseId,
+  };
+
+  history.replaceState(
+    {
+      ...history.state,
+      mapState,
+    },
+    "",
+    window.location.href,
+  );
+}
+
+function restoreMapFilters(filters) {
+  const filterMapping = {
+    top100: "top100Filter",
+    region: "mapRegionFilter",
+    nineHoles: "nineHoleFilter",
+    ralphRecommends: "ralphRecommends",
+    links: "linksCourses",
+    category: "mapCourseCategory",
+    played: "played",
+  };
+
+  Object.entries(filterMapping).forEach(([key, elementId]) => {
+    document.getElementById(elementId).value = filters[key] ?? "";
+  });
 }
