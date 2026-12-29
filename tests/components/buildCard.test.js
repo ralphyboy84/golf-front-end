@@ -23,7 +23,10 @@ describe("buildCard", () => {
   it("should include id when provided", () => {
     const result = buildCard("img", "Header", "Content", "card123");
 
-    expect(result).toContain("id='card123'");
+    const container = document.createElement("div");
+    container.innerHTML = result;
+
+    expect(container.querySelector("#card123")).not.toBeNull();
   });
 
   it("should NOT include id when not provided", () => {
@@ -66,7 +69,7 @@ describe("buildCard", () => {
     const img = container.querySelector("img");
 
     expect(card).not.toBeNull();
-    expect(header.textContent).toBe("Header Text");
+    expect(header.textContent.trim()).toBe("Header Text");
     expect(img.getAttribute("src")).toBe("/images/img.jpg");
   });
 });

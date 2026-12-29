@@ -16,9 +16,12 @@ test("Check you can navigate to index screen", async ({ page }) => {
   await expect(page.locator("#buildATrip")).toBeVisible();
   await page.click("#buildATrip");
   await expect(page.locator("#gettingStarted")).toBeVisible();
-  await expect(page.locator("#gettingStarted").locator("h5")).toHaveText(
-    /Welcome to your ultimate Scottish Golf Trip Planner!/,
-  );
+  await expect(
+    page.locator("#gettingStarted").getByRole("heading", {
+      name: "Welcome to your ultimate Scottish Golf Trip Planner!",
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 test("Validate no date entered", async ({ page }) => {
@@ -242,9 +245,13 @@ test("Validate a trip is built and then added to search history", async ({
   await expect(page.locator("#previousTrips")).toBeVisible();
   await page.click("#previousTrips");
   await expect(page.locator("#previousSearchesDiv")).toBeVisible();
-  await expect(page.locator("#previousSearchesDiv").locator("h5")).toHaveText(
-    /Previous Trip Searches/,
-  );
+  await expect(
+    page.locator("#previousSearchesDiv").getByRole("heading", {
+      name: "Previous Trip Searches",
+      exact: true,
+    }),
+  ).toBeVisible();
+
   const previousSearches = await page
     .locator("#previousSearchesDiv")
     .locator(".flex.items-center.justify-between.p-3.space-x-3");
@@ -272,9 +279,12 @@ test("Validate a trip is built and then added to search history and the search h
   await expect(page.locator("#previousTrips")).toBeVisible();
   await page.click("#previousTrips");
   await expect(page.locator("#previousSearchesDiv")).toBeVisible();
-  await expect(page.locator("#previousSearchesDiv").locator("h5")).toHaveText(
-    /Previous Trip Searches/,
-  );
+  await expect(
+    page.locator("#previousSearchesDiv").getByRole("heading", {
+      name: "Previous Trip Searches",
+      exact: true,
+    }),
+  ).toBeVisible();
   const previousSearches = await page
     .locator("#previousSearchesDiv")
     .locator(".flex.items-center.justify-between.p-3.space-x-3");

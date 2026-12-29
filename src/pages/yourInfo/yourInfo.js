@@ -60,6 +60,10 @@ export async function getYourInfo() {
       "Your Info",
       content,
       "yourInfoDiv",
+      false,
+      false,
+      false,
+      "course",
     );
 
     const regionStats = getPlayedPercentageByRegion(

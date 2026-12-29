@@ -164,3 +164,72 @@ body {
 .navigation-menu #logOut:hover i {
   color: #dc2626;
 }
+
+#scorecardTeeSelect + .ts-wrapper .ts-control {
+  border-radius: 10px;
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-dropdown {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  overflow: hidden;
+  margin-top: 6px;
+  background: white;
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-dropdown .option {
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-dropdown .option.active {
+  background-color: #ecfdf5;
+  color: #047857;
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-dropdown .option.selected {
+  background-color: #d1fae5;
+  font-weight: 600;
+}
+
+#scorecardTeeSelect + .ts-wrapper.focus .ts-control {
+  border-color: #047857;
+  box-shadow: 0 0 0 3px rgb(4 120 87 / 10%);
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-control .item {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+}
+
+#scorecardTeeSelect + .ts-wrapper .ts-control .item > span:first-child {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+#scorecardTeeSelect + .ts-wrapper.single .ts-control::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid #64748b;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+#scorecardTeeSelect + .ts-wrapper.single.dropdown-active .ts-control::after {
+  transform: translateY(-30%) rotate(225deg);
+}

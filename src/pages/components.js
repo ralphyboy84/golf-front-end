@@ -146,59 +146,164 @@ export function buildCard(
   additionalClass,
   badges,
   headerIcon,
+  variant = "default",
 ) {
   let idToUse = "";
   let additionalClassToUse = "";
   let badgeString = "";
+  let imgString = "";
+  let headerString = "";
+
+  const isCourse = variant === "course";
+  const headerIconString = headerIcon || "";
 
   if (badges) {
-    badgeString = `<p class="card-text flex flex-wrap gap-2 mb-2.5">${badges}</p>`;
+    badgeString = `
+      <div class="flex flex-wrap gap-2 mb-2.5">
+        ${badges}
+      </div>
+    `;
   }
 
-  if (id && id != "undefined") {
-    idToUse = ` id='${id}'`;
+  if (id && id !== "undefined") {
+    idToUse = ` id="${id}"`;
   }
 
-  if (additionalClass && additionalClass != "undefined") {
+  if (additionalClass && additionalClass !== "undefined") {
     additionalClassToUse = ` ${additionalClass}`;
   }
-
-  let imgString = "";
 
   if (img) {
     const filename = /\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(img)
       ? img
       : `${img}.jpg`;
 
-    let size = "";
+    if (isCourse) {
+      imgString = `
+        <div class="relative overflow-hidden rounded-t-2xl">
 
-    if (filename == "PNG/03-full-compact.png") {
-      size = "class='w-56 md:w-72 lg:w-80 h-auto'";
+          <!-- Course photograph -->
+
+          <img
+            src="/images/${filename}"
+            alt="${header}"
+            class="block w-full h-56 md:h-80 lg:h-96
+              object-cover object-center"
+          />
+
+          <!-- Gradient overlay -->
+
+          <div class="absolute inset-0
+            bg-linear-to-t from-black/75
+            via-black/10 to-transparent
+            pointer-events-none">
+          </div>
+
+          <!-- Course name -->
+
+          <div class="absolute bottom-0 left-0 right-0
+            p-5 md:p-8">
+
+            <h1 class="text-3xl md:text-4xl lg:text-5xl
+              font-bold tracking-tight text-white
+              drop-shadow-lg">
+              ${header}
+            </h1>
+
+          </div>
+
+          <!-- Played indicator -->
+
+          ${
+            headerIconString
+              ? `
+                <div class="absolute top-4 right-4
+                  md:top-6 md:right-6
+                  bg-white/90 backdrop-blur-sm
+                  rounded-full shadow-md p-3
+                  flex items-center justify-center
+                  hover:bg-white hover:scale-105
+                  transition-all duration-200">
+                  ${headerIconString}
+                </div>
+              `
+              : ""
+          }
+
+        </div>
+      `;
+    } else {
+      // Existing image behaviour for all other cards
+
+      let size = "";
+
+      if (filename === "PNG/03-full-compact.png") {
+        size = "class='w-56 md:w-72 lg:w-80 h-auto'";
+      }
+
+      imgString = `
+        <figure>
+          <img src="/images/${filename}" alt="${img}" ${size}/>
+        </figure>
+      `;
     }
-
-    imgString = `<figure><img src="/images/${filename}" alt="${img}" ${size}/></figure>`;
   }
 
-  let headerIconString = "";
+  // Course profiles without a photograph
 
-  if (headerIcon) {
-    headerIconString = headerIcon;
+  if (isCourse && !img) {
+    headerString = `
+      <div class="flex justify-between items-center gap-4 mb-3">
+
+        <h1 class="text-3xl md:text-4xl font-bold
+          tracking-tight text-gray-900">
+          ${header}
+        </h1>
+
+        ${headerIconString}
+
+      </div>
+    `;
+  } else if (!isCourse) {
+    // Existing header behaviour for all other cards
+
+    headerString = `
+      <div class="flex justify-between items-center">
+        <h5 class="card-title mb-2.5 text-gray-900">
+          ${header}
+        </h5>
+        ${headerIconString}
+      </div>
+    `;
   }
+
+  const cardStyle = isCourse ? "rounded-2xl shadow-sm" : "rounded-xl";
+
+  const bodyStyle = isCourse ? "card-body p-5 md:p-8" : "card-body";
 
   return `
-  <div class="flex justify-center mb-6 block">
-    <div${idToUse} class="card w-full xl:max-w-7xl bg-base-100 border border-base-300 rounded-xl text-gray-900${additionalClassToUse}">
-      ${imgString}
-      <div class="card-body">
-        <div class="flex justify-between items-center">
-          <h5 class="card-title mb-2.5 text-gray-900">${header}</h5>
-          ${headerIconString}
+    <div class="flex justify-center mb-6">
+
+      <div${idToUse}
+        class="card w-full xl:max-w-7xl bg-base-100
+          border border-base-300 text-gray-900
+          ${cardStyle}${additionalClassToUse}">
+
+        ${imgString}
+
+        <div class="${bodyStyle}">
+
+          ${headerString}
+
+          ${badgeString}
+
+          ${content}
+
         </div>
-        ${badgeString}
-        ${content}
+
       </div>
+
     </div>
-  </div>
   `;
 }
 

@@ -21,7 +21,8 @@ import {
   getFilteredCoursesForBookingARound,
   checkBookingForCourses,
 } from "./pages/bookARound/bookARound.js";
-import { courseDirectory, viewCourse } from "./pages/courseDirectory.js";
+import { courseDirectory } from "./pages/courseDirectory.js";
+import { viewCourse } from "./pages/viewCourse.js";
 import { previousTrips } from "./pages/previousTrips/previousTrips.js";
 import { setOpenCompetitions } from "./pages/tripBuilder/opens.js";
 import { logIn } from "./pages/logIn/logIn.js";

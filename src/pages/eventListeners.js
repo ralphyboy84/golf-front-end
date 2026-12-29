@@ -11,7 +11,7 @@ import {
   searchForAvailability,
 } from "../pages/dayAvailability.js";
 import { getAllOpensEndPoint } from "../pages/api";
-import { viewCourse } from "../pages/courseDirectory.js";
+import { viewCourse } from "../pages/viewCourse.js";
 import {
   previousTrips,
   deletePreviousSearches,

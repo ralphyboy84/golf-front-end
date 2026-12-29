@@ -36,7 +36,16 @@ export function logIn() {
   </div>
   `;
 
-  app.innerHTML = buildCard("grantownonspey", "Log In", content, "logIn");
+  app.innerHTML = buildCard(
+    "grantownonspey",
+    "Log In",
+    content,
+    "logIn",
+    false,
+    false,
+    false,
+    "course",
+  );
 }
 
 export async function logInTheUser() {
@@ -69,6 +78,10 @@ export async function logInTheUser() {
       "Logged In",
       content,
       "loggedIn",
+      false,
+      false,
+      false,
+      "course",
     );
 
     setLoginInfoOnUserButton();

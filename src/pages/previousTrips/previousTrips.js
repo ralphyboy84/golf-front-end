@@ -41,6 +41,10 @@ export function previousTrips() {
     "Previous Trip Searches",
     content,
     "previousSearchesDiv",
+    false,
+    false,
+    false,
+    "course",
   );
 }
 

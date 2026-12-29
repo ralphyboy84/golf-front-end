@@ -103,6 +103,11 @@ export async function bookARound() {
     "arbroath",
     "Book a Round",
     content,
+    false,
+    false,
+    false,
+    false,
+    "course",
   );
 
   const today = new Date().toISOString().split("T")[0];

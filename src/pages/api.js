@@ -202,3 +202,15 @@ export async function getCoursesUserHasPlayed(username) {
     },
   ).then((res) => res.json());
 }
+
+export async function getScorecardHoles(scorecardIds) {
+  const ids = [...new Set(scorecardIds)].join(",");
+
+  const res = await fetch(
+    `${import.meta.env.VITE_API_URL}api/scorecardHoles.php?ids=${ids}`,
+  );
+
+  if (!res.ok) throw new Error("Failed to fetch scorecard holes");
+
+  return res.json();
+}

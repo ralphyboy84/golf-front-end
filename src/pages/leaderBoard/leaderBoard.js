@@ -68,6 +68,10 @@ export async function getLeaderBoard() {
     "Leaderboard",
     content,
     "leaderBoardDiv",
+    false,
+    false,
+    false,
+    "course",
   );
 }
 

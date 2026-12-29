@@ -15,6 +15,10 @@ export async function tripPage() {
     "Welcome to your ultimate Scottish Golf Trip Planner!",
     content,
     "gettingStarted",
+    false,
+    false,
+    false,
+    "course",
   );
 }
 

@@ -93,6 +93,10 @@ export async function signTheUserUp() {
       "Logged In",
       content,
       "loggedIn",
+      false,
+      false,
+      false,
+      "course",
     );
 
     document.getElementById("logOutLi").classList.remove("hidden");

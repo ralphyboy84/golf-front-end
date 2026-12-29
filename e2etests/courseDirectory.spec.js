@@ -46,7 +46,12 @@ test("Check you view Leven", async ({ page }) => {
   await page.selectOption("#courseDirectoryListSelect", "Leven");
   await page.click("#viewCourse");
   await expect(page.locator("#levenlinks_div")).toBeVisible();
-  await expect(page.locator("#levenlinks_div").locator("figure")).toBeVisible();
+  await expect(
+    page.locator("#levenlinks_div").getByRole("img", {
+      name: "Leven",
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(
     page.locator("#levenlinks_div").locator("#viewCourseGallery"),
   ).toBeVisible();
@@ -64,7 +69,12 @@ test("Check Leven gallery exists", async ({ page }) => {
   await page.selectOption("#courseDirectoryListSelect", "Leven");
   await page.click("#viewCourse");
   await expect(page.locator("#levenlinks_div")).toBeVisible();
-  await expect(page.locator("#levenlinks_div").locator("figure")).toBeVisible();
+  await expect(
+    page.locator("#levenlinks_div").getByRole("img", {
+      name: "Leven",
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(
     page.locator("#levenlinks_div").locator("#viewCourseGallery"),
   ).toBeVisible();
@@ -108,7 +118,7 @@ test("Check Aberdour has opens badge", async ({ page }) => {
   await page.selectOption("#courseDirectoryListSelect", "Aberdour");
   await page.click("#viewCourse");
   await expect(page.locator("#viewOpensBadge")).toBeVisible();
-  await expect(page.locator("#viewOpensBadge")).toHaveText(/Opens/);
+  await expect(page.locator("#viewOpensBadge")).toHaveText(/Open Competitions/);
 });
 
 test("Check Aberdour has opens title but no opens returned", async ({
@@ -140,7 +150,7 @@ test("Check Aberdour has opens title but no opens returned", async ({
   await page.selectOption("#courseDirectoryListSelect", "Aberdour");
   await page.click("#viewCourse");
   await expect(page.locator("#viewOpensBadge")).toBeVisible();
-  await expect(page.locator("#viewOpensBadge")).toHaveText(/Opens/);
+  await expect(page.locator("#viewOpensBadge")).toHaveText(/Open Competitions/);
   await page.click("#viewOpensBadge");
   await expect(page.locator("#modalContent")).toBeVisible();
   await expect(page.locator("#modalContent")).toHaveText(/No Opens found/);
@@ -198,7 +208,7 @@ test("Check Aberdour has opens returned", async ({ page }) => {
   await page.selectOption("#courseDirectoryListSelect", "Aberdour");
   await page.click("#viewCourse");
   await expect(page.locator("#viewOpensBadge")).toBeVisible();
-  await expect(page.locator("#viewOpensBadge")).toHaveText(/Opens/);
+  await expect(page.locator("#viewOpensBadge")).toHaveText(/Open Competitions/);
   await page.click("#viewOpensBadge");
   await expect(page.locator("#modalContent")).toBeVisible();
   await expect(page.locator("#modalContent")).toHaveText(
