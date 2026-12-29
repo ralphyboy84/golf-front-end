@@ -25,3 +25,26 @@ export function checkForPastDate(dateStr) {
     return true;
   }
 }
+
+export function formatTravelTime(duration) {
+  if (!duration) return "N/A";
+
+  const [hours, minutes, seconds] = duration.split(":").map(Number);
+
+  const totalMinutes = Math.round(hours * 60 + minutes + seconds / 60);
+
+  if (!Number.isFinite(totalMinutes)) return "N/A";
+
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+
+  if (hrs === 0) {
+    return `${mins} min${mins === 1 ? "" : "s"}`;
+  }
+
+  if (mins === 0) {
+    return `${hrs} hr${hrs === 1 ? "" : "s"}`;
+  }
+
+  return `${hrs} hr${hrs === 1 ? "" : "s"} ${mins} min${mins === 1 ? "" : "s"}`;
+}

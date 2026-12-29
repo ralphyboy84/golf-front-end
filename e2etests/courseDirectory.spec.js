@@ -153,7 +153,9 @@ test("Check Aberdour has opens title but no opens returned", async ({
   await expect(page.locator("#viewOpensBadge")).toHaveText(/Open Competitions/);
   await page.click("#viewOpensBadge");
   await expect(page.locator("#modalContent")).toBeVisible();
-  await expect(page.locator("#modalContent")).toHaveText(/No Opens found/);
+  await expect(page.locator("#modalContent")).toContainText(
+    "No upcoming opens",
+  );
 });
 
 test("Check Aberdour has opens returned", async ({ page }) => {

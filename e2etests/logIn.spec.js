@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 import { fakePageLoadLogInCall } from "./helpers/logInHelper";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/", {
+    waitUntil: "domcontentloaded",
+  });
+
   await fakePageLoadLogInCall(page);
 });
 

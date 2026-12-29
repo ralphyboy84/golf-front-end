@@ -147,12 +147,14 @@ export function buildCard(
   badges,
   headerIcon,
   variant = "default",
+  imageLocation = null,
 ) {
   let idToUse = "";
   let additionalClassToUse = "";
   let badgeString = "";
   let imgString = "";
   let headerString = "";
+  let imageLocationString = "";
 
   const isCourse = variant === "course";
   const headerIconString = headerIcon || "";
@@ -173,10 +175,48 @@ export function buildCard(
     additionalClassToUse = ` ${additionalClass}`;
   }
 
+  // Optional photograph location
+  if (imageLocation) {
+    imageLocationString = `
+    <a href="/viewCourse/${imageLocation.courseId}"
+       data-navigo
+       class="flex items-center gap-2
+         w-fit shrink-0
+         rounded-lg bg-black/35
+         px-3 py-1.5
+         text-xs md:text-sm
+         font-medium text-white/90
+         backdrop-blur-sm
+         border border-white/15
+         shadow-sm
+         hover:bg-black/60
+         hover:border-white/40
+         hover:text-white
+         hover:scale-105
+         transition-all duration-200
+         cursor-pointer">
+
+      <i class="fa-solid fa-location-dot text-sky-300"
+         aria-hidden="true"></i>
+
+      ${imageLocation.location}
+
+      <i class="fa-solid fa-chevron-right text-xs text-white/70"
+         aria-hidden="true"></i>
+
+    </a>
+  `;
+  }
+
   if (img) {
     const filename = /\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(img)
       ? img
       : `${img}.jpg`;
+
+    const imageAlt = (imageLocation?.location || header)
+      .replace(/<[^>]*>/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;");
 
     if (isCourse) {
       imgString = `
@@ -186,7 +226,7 @@ export function buildCard(
 
           <img
             src="/images/${filename}"
-            alt="${header}"
+            alt="${imageAlt}"
             class="block w-full h-56 md:h-80 lg:h-96
               object-cover object-center"
           />
@@ -199,16 +239,20 @@ export function buildCard(
             pointer-events-none">
           </div>
 
-          <!-- Course name -->
+          <!-- Course name and photograph location -->
 
           <div class="absolute bottom-0 left-0 right-0
-            p-5 md:p-8">
+            p-5 md:p-8
+            flex flex-col gap-3
+            md:flex-row md:items-end md:justify-between">
 
             <h1 class="text-3xl md:text-4xl lg:text-5xl
               font-bold tracking-tight text-white
               drop-shadow-lg">
               ${header}
             </h1>
+
+            ${imageLocationString}
 
           </div>
 
@@ -331,19 +375,61 @@ export function getSuccessMessage(id, message) {
 
 export function getModal() {
   return `
-  <dialog id="my_modal_1" class="modal">
-    <div class="modal-box w-11/12 md:max-w-5xl">
-      <h3 id="modalHeader" class="text-lg font-bold mb-2"></h3>
-      <div id="modalContent">
+    <dialog id="my_modal_1"
+            class="modal backdrop-blur-sm"
+            aria-labelledby="modalHeader">
+
+      <div class="modal-box w-11/12 max-w-lg
+                  rounded-2xl bg-white
+                  shadow-2xl p-6 md:p-8">
+
+        <!-- Header -->
+
+        <div class="flex items-center justify-between gap-4 mb-5">
+
+          <h3 id="modalHeader"
+              class="text-xl md:text-2xl font-bold
+                     tracking-tight text-slate-800">
+          </h3>
+
+          <form method="dialog">
+            <button class="btn btn-sm btn-circle btn-ghost
+                           text-slate-400 hover:text-slate-700"
+                    aria-label="Close">
+              <i class="fa-solid fa-xmark text-lg"
+                 aria-hidden="true"></i>
+            </button>
+          </form>
+
+        </div>
+
+        <!-- Content -->
+
+        <div id="modalContent"
+             class="text-base leading-relaxed text-slate-600">
+        </div>
+
+        <!-- Footer -->
+
+        <div class="modal-action mt-6">
+          <form method="dialog">
+            <button class="btn bg-sky-600 hover:bg-sky-700
+                           border-none text-white rounded-xl
+                           px-6 shadow-sm">
+              Close
+            </button>
+          </form>
+        </div>
+
       </div>
-      <div class="modal-action">
-        <form method="dialog">
-          <!-- if there is a button in form, it will close the modal -->
-          <button class="btn btn-primary">Close</button>
-        </form>
-      </div>
-    </div>
-  </dialog>
+
+      <!-- Click outside to close -->
+
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+
+    </dialog>
   `;
 }
 

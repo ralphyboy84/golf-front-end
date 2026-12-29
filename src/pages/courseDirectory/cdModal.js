@@ -4,7 +4,7 @@ import {
   getOpensForCourse,
   getSelectedVenuesTravelTime,
 } from "../../pages/api";
-import { formatDateToDMY } from "../../pages/dateFunctions";
+import { formatDateToDMY, formatTravelTime } from "../../pages/dateFunctions";
 import { getLoadingDiv } from "../../pages/loadingDiv";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -25,8 +25,41 @@ async function loadModalContent(button) {
   let content = "TBC";
 
   if (toShow == "top100") {
-    header = "Top 100";
-    content = "This course appears in many of the Scottish Top 100 list";
+    header = `
+    <span class="flex items-center gap-3">
+
+      <span class="flex items-center justify-center
+                  w-11 h-11 rounded-xl
+                  bg-amber-50 border border-amber-200">
+        <i class="fa-solid fa-trophy text-amber-500 text-xl"
+          aria-hidden="true"></i>
+      </span>
+
+      Scotland's Top 100
+
+    </span>
+  `;
+
+    content = `
+    <div class="space-y-4">
+
+      <p class="font-bold text-amber-700">
+        Among Scotland's finest.
+      </p>
+
+      <p>
+        This course features in multiple published rankings
+        of Scotland's Top 100 golf courses.
+      </p>
+
+      <p>
+        From world-renowned championship links to lesser-known
+        gems, these courses represent some of the very best
+        golf Scotland has to offer.
+      </p>
+
+    </div>
+  `;
   } else if (toShow == "nineHoler") {
     header = "9 Holes";
     content = "This course only has 9 holes, or in some cases, even less!";
@@ -73,9 +106,46 @@ async function loadModalContent(button) {
   } else if (toShow == "ralphRecommends") {
     const courseid = button.getAttribute("data-courseid");
 
-    header = "Ralph Recommends";
-    content =
-      "A special Ralph recommendation. These courses have a special place in my heart and are well worth a visit";
+    header = `
+    <span class="flex items-center gap-3">
+
+      <span class="flex items-center justify-center
+                  w-11 h-11 rounded-xl
+                  bg-sky-50 border border-sky-200">
+        <i class="fa-solid fa-star text-sky-600 text-xl"
+          aria-hidden="true"></i>
+      </span>
+
+      Ralph Recommends
+
+    </span>
+  `;
+
+    content = `
+      <div class="space-y-4">
+
+        <p class="font-bold text-sky-700">
+          Personally played. Personally recommended.
+        </p>
+
+        <p>
+          Having played hundreds of golf courses across Scotland,
+          these are the ones that have left a lasting impression
+          on me.
+        </p>
+
+        <p>
+          Whether it's the scenery, the layout, the welcome or
+          simply the experience, they're courses I'd happily
+          recommend to any golfer.
+        </p>
+
+        <p class="font-semibold italic text-slate-700">
+          — Ralph
+        </p>
+
+      </div>
+    `;
   } else if (toShow == "opens") {
     const courseid = button.getAttribute("data-courseid");
 
@@ -84,38 +154,241 @@ async function loadModalContent(button) {
 
     const opens = await getOpensForCourse(courseid);
 
-    content = "No Opens found for this course";
+    content = `
+    <div class="flex flex-col items-center text-center py-8">
+
+      <div class="flex items-center justify-center
+                  w-16 h-16 rounded-full bg-slate-100 mb-4">
+        <i class="fa-regular fa-calendar-xmark
+                  text-2xl text-slate-400"
+           aria-hidden="true"></i>
+      </div>
+
+      <h4 class="font-semibold text-slate-800">
+        No upcoming opens
+      </h4>
+
+      <p class="mt-2 text-sm text-slate-500">
+        There are currently no open competitions
+        listed for this course.
+      </p>
+
+    </div>
+  `;
 
     if (opens.length > 0) {
-      content = `<div class="max-w-md mx-auto mt-6 space-y-2">`;
+      content = `
+    <div class="mb-4 flex items-center gap-2">
+      <span class="badge bg-sky-50 text-sky-700
+                   border-sky-200 font-semibold">
+        ${opens.length}
+      </span>
 
-      for (let x in opens) {
-        const openName = getUrl(opens[x]);
-        const date = formatDateToDMY(opens[x].date);
+      <span class="text-sm font-medium text-slate-500">
+        ${opens.length === 1 ? "Competition" : "Competitions"} available
+      </span>
+    </div>
+
+    <div class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+  `;
+
+      for (const open of opens) {
+        const openName = getUrl(open);
+
+        const [day, month, year] = formatDateToDMY(open.date).split("/");
+        const date = new Date(Number(year), Number(month) - 1, Number(day));
+
+        const monthName = date.toLocaleDateString("en-GB", {
+          month: "short",
+        });
+
+        const fullDate = date.toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+
         content += `
-        <div class="flex justify-between pb-1">
-          <div class="font-medium text-gray-700">${date}</div>
-          <div>${openName}</div>
-        </div>`;
+      <div class="flex items-center gap-4
+                  rounded-xl border border-slate-200
+                  bg-white p-3
+                  hover:bg-sky-50/50
+                  hover:border-sky-200
+                  transition-colors duration-200">
+
+        <!-- Calendar date -->
+
+        <div class="flex flex-col items-center justify-center
+                    w-14 h-16 shrink-0
+                    rounded-xl bg-sky-50
+                    border border-sky-100">
+
+          <span class="text-2xl font-bold leading-none text-sky-700">
+            ${day}
+          </span>
+
+          <span class="mt-1 text-xs font-bold uppercase
+                       tracking-wider text-sky-600">
+            ${monthName}
+          </span>
+
+        </div>
+
+        <!-- Competition details -->
+
+        <div class="flex flex-col gap-1 min-w-0 flex-1">
+
+          <div class="font-semibold text-slate-800
+                      leading-tight text-sm md:text-base
+                      [&_a]:hover:text-sky-600">
+            ${openName}
+          </div>
+
+          <div class="text-xs md:text-sm text-slate-500">
+            ${fullDate}
+          </div>
+
+        </div>
+
+      </div>
+    `;
       }
 
-      content += `</div<`;
+      content += `</div>`;
     }
 
-    header = "Opens";
+    header = document.getElementById("modalHeader").innerHTML = `
+      <span class="flex items-center gap-3">
+
+        <span class="flex items-center justify-center
+                    w-11 h-11 rounded-xl
+                    bg-sky-50 border border-sky-200">
+          <i class="fa-regular fa-calendar-days text-sky-600 text-xl"
+            aria-hidden="true"></i>
+        </span>
+
+        Upcoming Opens
+
+      </span>
+    `;
   } else if (toShow == "travelTime") {
     const courseid = button.getAttribute("data-courseid");
 
-    header = "Travel Time";
-    content = "The travel time to selected other venues:<br /><br />";
+    header = `
+  <span class="flex items-center gap-3">
 
-    const travelTime = await getSelectedVenuesTravelTime(courseid);
+    <span class="flex items-center justify-center
+                 w-11 h-11 rounded-xl
+                 bg-emerald-50 border border-emerald-200">
+      <i class="fa-solid fa-car-side text-emerald-600 text-xl"
+         aria-hidden="true"></i>
+    </span>
 
-    for (let x in travelTime) {
+    Travel Times
+
+  </span>
+`;
+
+    const travelTime = Object.values(
+      (await getSelectedVenuesTravelTime(courseid)) ?? {},
+    );
+
+    content = `
+  <p class="mb-5 text-sm text-slate-500">
+    Estimated driving times to selected golf courses.
+  </p>
+
+  <div class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+`;
+
+    for (const venue of travelTime) {
       content += `
-      ${travelTime[x].name} - ${travelTime[x].distance} miles - ${travelTime[x].duration}<br />
-      `;
+    <div class="flex items-center gap-3
+                rounded-xl border border-slate-200
+                bg-white p-3
+                hover:bg-emerald-50/50
+                hover:border-emerald-200
+                transition-colors duration-200">
+
+      <!-- Location icon -->
+
+      <div class="flex items-center justify-center
+                  w-11 h-11 shrink-0
+                  rounded-xl bg-emerald-50
+                  border border-emerald-100">
+
+        <i class="fa-solid fa-location-dot
+                  text-emerald-600 text-lg"
+           aria-hidden="true"></i>
+
+      </div>
+
+      <!-- Course details -->
+
+      <div class="flex flex-col gap-1 min-w-0 flex-1">
+
+        <span class="font-semibold text-slate-800
+                     leading-tight text-sm md:text-base">
+          ${venue.name}
+        </span>
+
+        <span class="flex items-center gap-2
+                     text-xs md:text-sm text-slate-500">
+
+          <i class="fa-solid fa-road text-slate-400"
+             aria-hidden="true"></i>
+
+          ${venue.distance} miles
+
+        </span>
+
+      </div>
+
+      <!-- Journey time -->
+
+      <div class="flex items-center gap-1.5
+                  shrink-0 rounded-lg
+                  bg-emerald-50 border border-emerald-100
+                  px-2.5 py-2
+                  text-xs md:text-sm font-semibold
+                  text-emerald-700">
+
+        <i class="fa-regular fa-clock"
+           aria-hidden="true"></i>
+
+        ${formatTravelTime(venue.duration)}
+
+      </div>
+
+    </div>
+  `;
     }
+
+    if (travelTime.length === 0) {
+      content += `
+    <p class="py-6 text-center text-sm text-slate-500">
+      No travel times are currently available.
+    </p>
+  `;
+    }
+
+    content += `
+    </div>
+
+    <div class="flex items-start gap-2 mt-5
+                text-xs text-slate-400 leading-relaxed">
+
+      <i class="fa-solid fa-circle-info mt-0.5"
+        aria-hidden="true"></i>
+
+      <span>
+        Journey times are approximate and may vary depending
+        on traffic and road conditions.
+      </span>
+
+    </div>
+  `;
   }
 
   document.getElementById("modalHeader").innerHTML = header;

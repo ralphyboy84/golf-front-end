@@ -2,41 +2,83 @@ import { buildCard } from "../pages/components";
 import { getCourses } from "../pages/api";
 
 export function loadHome() {
-  const app = document.getElementById("app");
-
   const content = `
-  <p class="mb-4 text-base">The most comprehensive resource for Scottish Golf on the internet</p>
-  <p class="mb-4 text-base">Whether it is help planning that dream golf trip to Scotland you've always wanted to do, checking course availability, searching for open competitions, or just merely wanting to look at pictures of beautiful Scottish golf courses, we have everything you could ever need.</p>
-  <div class="flex gap-2 justify-center">
-    <a href="/courseDirectory" class="badge badge-primary h-auto text-center">557 Courses Loaded in the app</a>
-    <a href="/dayAvailability" class="badge badge-accent h-auto text-center">372 Courses With Online Booking</a>
-    <a href="/openSearcher" class="badge badge-info h-auto text-center">284 Courses With Open Competition Booking</a>
-  </div>
+    <div class="flex flex-col gap-4">
+
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">
+        <span class="bg-gradient-to-r from-sky-600 to-purple-600 
+                     bg-clip-text text-transparent">
+          Find your next fairway.
+        </span>
+      </h2>
+
+      <p class="text-base md:text-lg text-slate-500 leading-relaxed">
+        Explore Scotland's golf courses, find open competitions
+        and track your golfing journey, all in one place.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 mt-2">
+
+      <a id="homeExploreCourses"
+        href="/courseDirectory"
+        data-navigo
+        class="btn bg-sky-600 hover:bg-sky-700 text-white
+                border-none rounded-xl px-6 shadow-sm">
+          <i class="fa-solid fa-flag" aria-hidden="true"></i>
+          Explore Courses
+      </a>
+
+      <a id="homeFindOpens"
+        href="/openSearcher"
+        data-navigo
+        class="btn btn-outline border-slate-300 text-slate-700
+                hover:bg-slate-100 rounded-xl px-6">
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          Find Open Competitions
+      </a>
+
+      </div>
+
+    </div>
   `;
-  app.innerHTML = buildCard(
-    "PNG/03-full-compact.png",
-    "Welcome to TeeTime Scotland",
+
+  const homeImages = [
+    {
+      image: "carnoustie.jpg",
+      location: "Carnoustie Golf Links",
+      courseId: "carnoustie",
+    },
+    {
+      image: "dornoch2.jpg",
+      location: "Royal Dornoch",
+      courseId: "royaldornoch",
+    },
+    {
+      image: "crudenbay.jpg",
+      location: "Cruden Bay",
+      courseId: "crudenbay",
+    },
+  ];
+
+  const selectedImage =
+    homeImages[Math.floor(Math.random() * homeImages.length)];
+
+  document.getElementById("app").innerHTML = buildCard(
+    selectedImage.image,
+    "Discover. Play. <span class='text-sky-300'>Explore.</span>",
     content,
     "homePage",
-    "pt-4 pl-4 pr-4",
+    false,
+    false,
+    false,
+    "course",
+    selectedImage,
   );
 
-  // app.innerHTML += `
-  // <div class="w-full max-w-2xl mx-auto">
-  //   <iframe
-  //     src="https://www.google.com/maps/d/embed?mid=17GjIFtAKs18qYQN_WnmKnRaRIBnHHPE&ehbc=2E312F&noprof=1"
-  //     class="w-full aspect-video rounded-lg shadow-md"
-  //     style="border:0;"
-  //     allowfullscreen=""
-  //     loading="lazy">
-  //   </iframe>
-  // </div>
+  // document.getElementById("app").innerHTML += `
+  // <div id="map" class="card w-full xl:max-w-7xl mx-auto"></div>
   // `;
-
-  app.innerHTML += `
-  <div id="map" class="card w-full xl:max-w-7xl mx-auto"></div>
-  `;
-  loadMap();
+  // loadMap();
 }
 
 async function loadMap() {
