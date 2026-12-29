@@ -166,7 +166,17 @@ export function buildCard(
   let imgString = "";
 
   if (img) {
-    imgString = `<figure><img src="/images/${img}.jpg" alt="${img}" /></figure>`;
+    const filename = /\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(img)
+      ? img
+      : `${img}.jpg`;
+
+    let size = "";
+
+    if (filename == "PNG/03-full-compact.png") {
+      size = "class='w-56 md:w-72 lg:w-80 h-auto'";
+    }
+
+    imgString = `<figure><img src="/images/${filename}" alt="${img}" ${size}/></figure>`;
   }
 
   let headerIconString = "";

@@ -14,7 +14,7 @@ export function loadHome() {
   </div>
   `;
   app.innerHTML = buildCard(
-    "IMG_4435-3",
+    "PNG/03-full-compact.png",
     "Welcome to TeeTime Scotland",
     content,
     "homePage",
