@@ -231,6 +231,7 @@ $additionalSql
 ORDER BY $orderBySql name ASC
 ";
 
+$golfCourses = [];
 $result = $mysqli->query($sql);
 
 if ($result->num_rows > 0) {
@@ -280,6 +281,7 @@ if ($result->num_rows > 0) {
             "nineHoler" => $row["9holes"],
             "instagram_reel" => $row["instagram_reel"],
             "loggedIn" => $loggedIn,
+            "scorecards" => [],
         ];
 
         unset($coursesArray);
@@ -355,4 +357,48 @@ if (
     $_GET["region"] != "undefined"
 ) {
     $golfCourses = get_courses_for_area($_GET["region"], $golfCourses);
+}
+
+if (!empty($golfCourses)) {
+    $courseIds = array_map("intval", array_keys($golfCourses));
+
+    $scorecardSql =
+        "
+        SELECT *
+        FROM sg_scorecard_totals
+        WHERE course_id IN (" .
+        implode(",", $courseIds) .
+        ")
+        ORDER BY
+            course_id,
+            hole_count DESC,
+            total_yards DESC
+    ";
+
+    $scorecardResult = $mysqli->query($scorecardSql);
+
+    while ($row = $scorecardResult->fetch_assoc()) {
+        $courseId = $row["course_id"];
+
+        if (isset($golfCourses[$courseId])) {
+            $golfCourses[$courseId]["scorecards"][] = [
+                "scorecardId" => $row["scorecard_id"],
+                "markerId" => $row["marker_id"],
+                "teeName" => $row["tee_name"],
+                "teeColour" => $row["tee_colour"],
+                "gender" => $row["gender"],
+                "layoutCode" => $row["layout_code"],
+                "courseRating" => (float) $row["course_rating"],
+                "slopeRating" => (int) $row["slope_rating"],
+                "holeCount" => (int) $row["hole_count"],
+                "par" => (int) $row["total_par"],
+                "yards" => (int) $row["total_yards"],
+                "metres" => (int) $row["total_metres"],
+                "par3s" => (int) $row["par_3s"],
+                "par4s" => (int) $row["par_4s"],
+                "par5s" => (int) $row["par_5s"],
+                "par6s" => (int) $row["par_6s"],
+            ];
+        }
+    }
 }
