@@ -82,4 +82,4 @@ jobs:
           username: ${{ secrets.FTP_USER_NAME }}
           password: ${{ secrets.FTP_USER_PASSWORD }}
           local-dir: deploy/
-          server-dir: public_html/
+          server-dir: public_html/teetimescotland/
