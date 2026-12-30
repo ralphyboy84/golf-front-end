@@ -253,3 +253,12 @@ body {
     }
   }
 }
+
+/* Track your progress - logged-in users only */
+#homeTrackProgress {
+  display: none;
+}
+
+body:has(#yourInfoLi:not(.hidden)) #homeTrackProgress {
+  display: inline-flex;
+}

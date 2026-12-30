@@ -17,7 +17,7 @@ export function loadHome() {
         and track your golfing journey, all in one place.
       </p>
 
-      <div class="flex flex-col sm:flex-row gap-3 mt-2">
+      <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-2">
 
       <a id="homeExploreCourses"
         href="/courseDirectory"
@@ -35,6 +35,17 @@ export function loadHome() {
                 hover:bg-slate-100 rounded-xl px-6">
           <i class="fa-regular fa-calendar" aria-hidden="true"></i>
           Find Open Competitions
+      </a>
+
+      <a id="homeTrackProgress"
+        href="/yourInfo"
+        data-navigo
+        class="btn btn-outline border-slate-300 text-slate-700
+                hover:bg-slate-100 rounded-xl px-6">
+
+        <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+
+        Track Your Progress
       </a>
 
       </div>

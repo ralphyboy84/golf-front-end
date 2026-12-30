@@ -27,7 +27,7 @@ import {
   reorderResultsByTeeTimesAvailable,
 } from "../../pages/dayAvailability";
 import { populateSelectOptionsForRegionFilter } from "../../pages/selectBoxes";
-import { formatDateToDMY, checkForPastDate } from "../../pages/dateFunctions";
+import { bookingToday, bookingDateBar, bookable } from "./bookingDates";
 import { loadCourseData } from "../../pages/yourInfo/yourInfo";
 import { getBrowserLocation } from "../../pages/mapping";
 
@@ -110,9 +110,11 @@ export async function bookARound() {
     "course",
   );
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = bookingToday();
   const datePicker = document.getElementById("start");
-  datePicker.setAttribute("min", today);
+  datePicker.min = today;
+  datePicker.max = "9999-12-31";
+  datePicker.addEventListener("focus", () => { datePicker.min = bookingToday(); });
 
   await getCoursesForDropDown();
   const data = await getRegions();
@@ -194,7 +196,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function handleSearchForCourseButton() {
-  if (!document.getElementById("start").value) {
+  const input = document.getElementById("start");
+  input.min = bookingToday();
+  if (input.value && !bookable(input.value)) {
+    input.reportValidity();
+    return;
+  }
+  if (!input.value) {
     document
       .getElementById("dayAvailabilityDateError")
       .classList.remove("hidden");
@@ -344,40 +352,18 @@ export async function getFilteredCoursesForBookingARound(params) {
 export var coursesData;
 
 export async function checkBookingForCourses(params) {
-  const tripStart = new Date(params.date + "T12:00:00");
-
-  let changeDateDiv = "";
-  let border = "";
-
-  for (let i = -2; i <= 2; i++) {
-    const nextDate = new Date(tripStart); // Create a copy so we don't change the original
-    nextDate.setDate(tripStart.getDate() + i);
-
-    // Format it back to a string (YYYY-MM-DD)
-    const formatted = nextDate.toISOString().split("T")[0];
-
-    let btnClass = "btn-secondary";
-
-    if (i == -2) {
-      border = "rounded-l-full";
-    } else if (i == 2) {
-      border = "rounded-r-full";
-    } else if (i == 0) {
-      btnClass = "bg-white";
-    }
-
-    changeDateDiv += `
-    <button class="btn btn-md xl:btn-xl font-medium ${btnClass} join-item ${border} refreshDate border border-base-300" data-date=${formatted}>${formatDateToDMY(formatted)}</button>
-    `;
-    border = "";
+  const today = bookingToday();
+  if (!bookable(params.date, today)) {
+    // Repair old bookmarks without adding another Back entry.
+    const url = new URL(window.location.href);
+    url.searchParams.set("date", today);
+    history.replaceState(history.state, "", url);
+    params = { ...params, date: today };
   }
 
   const courseList = params.courses.split(",");
   document.getElementById("app").innerHTML = `
-  <h2 class="text-2xl font-bold mb-4">Tee time availability for ${formatDateToDMY(params.date)}</h2>
-  <div class="join mb-4 justify-center margin-auto flex w-full justify-center">
-    ${changeDateDiv}
-  </div>
+  ${bookingDateBar(params.date, today)}
   <details class="collapse bg-base-100 border-base-300 border mb-4">
     <summary class="collapse-title font-semibold"><!-- Burger Icon -->
       <div class="flex items-center gap-2">
@@ -440,6 +426,19 @@ export async function checkBookingForCourses(params) {
   <input type='hidden' id='start' name='start' value='${params.date}' />
   `;
 
+  const picker = document.getElementById("bookingPicker");
+  picker.addEventListener("click", () => {
+    picker.min = bookingToday();
+    if (picker.showPicker) {
+      try { picker.showPicker(); } catch { /* Use the native input when unavailable. */ }
+    }
+  });
+  picker.addEventListener("change", () => {
+    if (bookable(picker.value)) refreshDate(picker.value);
+    else picker.value = params.date;
+  });
+
+  const resultsContainer = document.getElementById("resultsDiv");
   createLoadingDivsForDayAvailabilitySearches(courseList);
   const browserLocation = await getBrowserLocation();
   let info = "";
@@ -451,22 +450,19 @@ export async function checkBookingForCourses(params) {
     );
   }
 
+  if (!resultsContainer.isConnected) return;
   const weather = await getWeather(courseList);
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const dateParam = urlParams.get("date");
-
-  coursesData = await getCourses({
-    courseList: params.courses,
-  });
+  if (!resultsContainer.isConnected) return;
+  const data = await getCourses({ courseList: params.courses });
+  if (!resultsContainer.isConnected) return;
+  coursesData = data;
   loadCourseData(coursesData);
-
-  const resultsContainer = document.getElementById("resultsDiv");
 
   // 1. Show the overlay
   resultsContainer.classList.add("is-loading");
 
-  await fetchAllResults2(courseList, dateParam, info, weather);
+  await fetchAllResults2(courseList, params.date, info, weather);
+  if (!resultsContainer.isConnected) return;
   reorderResultsByTeeTimesAvailable();
 
   resultsContainer.classList.remove("is-loading");
@@ -510,18 +506,10 @@ async function bookATripUseYourLocationSwitch() {
 }
 
 function refreshDate(date) {
-  const pastDate = checkForPastDate(date);
-
-  if (pastDate) {
-    alert("Oops! This is a date in the past");
-    return;
-  }
-
-  const queryString = window.location.search;
-  const urlParams = new URLSearchParams(queryString);
-  const courses = urlParams.get("courses");
-
-  router.navigate(`/checkBookingForCourses?courses=${courses}&date=${date}`);
+  const query = new URLSearchParams(window.location.search);
+  if (!bookable(date) || query.get("date") === date) return;
+  query.set("date", date);
+  router.navigate("/checkBookingForCourses?" + query.toString());
 }
 
 function sortResultsPage(sortBy) {
