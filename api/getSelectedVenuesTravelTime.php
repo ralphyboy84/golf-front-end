@@ -5,18 +5,7 @@ header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
-if ($_SERVER["HTTP_HOST"] == "localhost") {
-    //dev settings
-    $SERVERNAME = "database";
-    $USERNAME = "root";
-    $PASSWORD = "";
-    $DATABASE = "golf";
-} else {
-    $SERVERNAME = "localhost";
-    $USERNAME = "ralphwar";
-    $PASSWORD = "Rdubz1984";
-    $DATABASE = "ralphwar_golf";
-}
+require_once "config.php";
 
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 

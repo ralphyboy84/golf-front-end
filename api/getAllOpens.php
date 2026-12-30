@@ -9,8 +9,9 @@ session_start();
 
 require_once "database/database.php";
 require_once "opens/opens.php";
+require_once "config.php";
 
-$database = new database();
+$database = new database($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
 $regions = "";
 $courses = "";

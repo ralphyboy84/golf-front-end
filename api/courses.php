@@ -2,18 +2,7 @@
 
 session_start();
 
-if ($_SERVER["HTTP_HOST"] == "localhost") {
-    //dev settings
-    $SERVERNAME = "database";
-    $USERNAME = "root";
-    $PASSWORD = "";
-    $DATABASE = "golf";
-} else {
-    $SERVERNAME = "localhost";
-    $USERNAME = "ralphwar";
-    $PASSWORD = "Rdubz1984";
-    $DATABASE = "ralphwar_golf";
-}
+require_once "config.php";
 
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 

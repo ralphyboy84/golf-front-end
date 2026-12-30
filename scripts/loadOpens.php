@@ -2,18 +2,11 @@
 
 require_once "../api/courses.php";
 
-if ($_SERVER["HTTP_HOST"] == "localhost") {
-    //dev settings
-    $SERVERNAME = "database";
-    $USERNAME = "root";
-    $PASSWORD = "";
-    $DATABASE = "golf";
-} else {
-    $SERVERNAME = "localhost";
-    $USERNAME = "ralphwar";
-    $PASSWORD = "Rdubz1984";
-    $DATABASE = "ralphwar_golf";
-}
+//dev settings
+$SERVERNAME = "database";
+$USERNAME = "root";
+$PASSWORD = "";
+$DATABASE = "golf";
 
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
@@ -63,7 +56,14 @@ if ($_GET["load"] == "clubv1") {
                         require_once "../api/database/database.php";
                         require_once "../api/opens/opens.php";
 
-                        $database = new database();
+                        require_once "../api/config.php";
+
+                        $database = new database(
+                            $SERVERNAME,
+                            $USERNAME,
+                            $PASSWORD,
+                            $DATABASE,
+                        );
 
                         $opens = new opens();
                         $opens->updateOpenInformation(
@@ -124,7 +124,14 @@ if ($_GET["load"] == "brs") {
                     require_once "../api/database/database.php";
                     require_once "../api/opens/opens.php";
 
-                    $database = new database();
+                    require_once "../api/config.php";
+
+                    $database = new database(
+                        $SERVERNAME,
+                        $USERNAME,
+                        $PASSWORD,
+                        $DATABASE,
+                    );
 
                     $opens = new opens();
                     $opens->updateOpenInformation(
@@ -192,7 +199,14 @@ if ($_GET["load"] == "intelligent") {
                         require_once "../api/database/database.php";
                         require_once "../api/opens/opens.php";
 
-                        $database = new database();
+                        require_once "../api/config.php";
+
+                        $database = new database(
+                            $SERVERNAME,
+                            $USERNAME,
+                            $PASSWORD,
+                            $DATABASE,
+                        );
 
                         $opens = new opens();
                         $opens->updateOpenInformation(
@@ -221,7 +235,9 @@ if ($_GET["load"] == "masters") {
     require_once "../api/database/database.php";
     require_once "../api/opens/opens.php";
 
-    $database = new database();
+    require_once "../api/config.php";
+
+    $database = new database($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
     if ($data) {
         foreach ($data as $row) {
@@ -272,7 +288,14 @@ if ($_GET["load"] == "dotgolf") {
                         require_once "../api/opens/opens.php";
 
                         $dates = explode("T", $open["CompetitionDate"]);
-                        $database = new database();
+                        require_once "../api/config.php";
+
+                        $database = new database(
+                            $SERVERNAME,
+                            $USERNAME,
+                            $PASSWORD,
+                            $DATABASE,
+                        );
 
                         $opens = new opens();
                         $opens->updateOpenInformation(

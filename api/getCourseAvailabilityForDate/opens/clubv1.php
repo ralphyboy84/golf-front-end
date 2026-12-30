@@ -37,7 +37,9 @@ if ($golfCourses[$_GET["club"]]["openBooking"]) {
     }
 
     if (isset($openOnDay["bookingOpen"])) {
-        $database = new database();
+        require_once "config.php";
+
+        $database = new database($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
         $opens = new opens();
         $opens->updateOpenInformation(
