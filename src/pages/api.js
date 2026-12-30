@@ -185,6 +185,15 @@ export async function getUserCoursesComparison(username) {
   ).then((res) => res.json());
 }
 
+export async function getNearbyCourses(courseid) {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}api/getNearbyCourses.php?courseid=${encodeURIComponent(courseid)}`,
+    { credentials: "include" },
+  );
+  if (!response.ok) throw new Error("Could not load nearby courses");
+  return response.json();
+}
+
 export async function getSelectedVenuesTravelTime(courseid) {
   return await fetch(
     `${import.meta.env.VITE_API_URL}api/getSelectedVenuesTravelTime.php?courseid=${courseid}`,

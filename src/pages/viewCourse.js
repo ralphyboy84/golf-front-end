@@ -595,6 +595,12 @@ function buildCourseActions(club, firstKey) {
       ${opens}
       ${gallery}
       ${travelTime}
+      <button type="button" class="${buttonClass} cdModal"
+              data-toShow="nearbyCourses" data-courseid="${firstKey}"
+              aria-haspopup="dialog">
+        <i class="fa-solid fa-location-dot text-emerald-700" aria-hidden="true"></i>
+        Nearby Courses
+      </button>
       ${website}
     </div>
   `;

@@ -1,6 +1,8 @@
+import { router } from "../../router";
 import { images } from "../../pages/courseGallery/courseVariables";
 import { viewCourseGallery } from "../../pages/courseGallery/courseGallery";
 import {
+  getNearbyCourses,
   getOpensForCourse,
   getSelectedVenuesTravelTime,
 } from "../../pages/api";
@@ -18,7 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+let modalRequest = 0;
+
 async function loadModalContent(button) {
+  const request = ++modalRequest;
+  const dialog = document.getElementById("my_modal_1");
   const toShow = button.getAttribute("data-toShow");
 
   let header = "TBC";
@@ -272,6 +278,32 @@ async function loadModalContent(button) {
 
       </span>
     `;
+  } else if (toShow === "nearbyCourses") {
+    const body = dialog.querySelector("#modalContent");
+    dialog.querySelector("#modalHeader").innerHTML = `
+      <span class="flex items-center gap-3">
+        <span class="flex items-center justify-center shrink-0 w-11 h-11 rounded-xl
+                     bg-emerald-50 border border-emerald-200">
+          <i class="fa-solid fa-location-dot text-emerald-600 text-xl" aria-hidden="true"></i>
+        </span>
+        Nearby Courses
+      </span>`;
+    body.innerHTML = `<p role="status" class="flex items-center gap-2">
+      <span class="loading loading-spinner loading-sm text-sky-600"></span>
+      Finding nearby courses…
+    </p>`;
+
+    try {
+      const courses = await getNearbyCourses(button.dataset.courseid);
+      if (request !== modalRequest || !dialog.open) return;
+      renderNearbyCourses(dialog, body, courses);
+    } catch {
+      if (request !== modalRequest || !dialog.open) return;
+      body.innerHTML = `<p role="alert">We couldn’t load nearby courses.</p>
+        <button type="button" class="btn btn-sm mt-3 rounded-xl">Try again</button>`;
+      body.querySelector("button").onclick = () => loadModalContent(button);
+    }
+    return;
   } else if (toShow == "travelTime") {
     const courseid = button.getAttribute("data-courseid");
 
@@ -391,6 +423,7 @@ async function loadModalContent(button) {
   `;
   }
 
+  if (request !== modalRequest || !dialog.open || !dialog.isConnected) return;
   document.getElementById("modalHeader").innerHTML = header;
   document.getElementById("modalContent").innerHTML = content;
 }
@@ -407,4 +440,78 @@ function getUrl(opens) {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function renderNearbyCourses(dialog, body, courses) {
+  if (!Array.isArray(courses)) throw new Error("Unexpected nearby courses");
+  if (!courses.length) {
+    body.textContent = "We don’t have nearby driving distances for this course yet.";
+    return;
+  }
+
+  body.innerHTML = `
+    <p class="text-sm text-slate-500 mb-4">Nearest by road · Estimated driving times</p>
+    <ol class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></ol>`;
+  const list = body.querySelector("ol");
+  for (const course of courses) {
+    const item = document.createElement("li");
+    item.className = "flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5";
+    item.innerHTML = `
+      <div class="flex-1 min-w-[8rem]">
+        <h4 class="text-sm md:text-base font-semibold leading-tight text-slate-800 break-words"></h4>
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs md:text-sm text-slate-500">
+          <span class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-road text-slate-400" aria-hidden="true"></i>
+            <span data-distance></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <span data-time></span>
+          </span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm h-10 rounded-xl border-none bg-sky-600 hover:bg-sky-700 text-white shadow-sm">
+        View Course
+      </button>`;
+    item.querySelector("h4").textContent = course.name;
+    item.querySelector("[data-distance]").textContent = course.sameLocation
+      ? "Same location"
+      : course.distance === 0 ? "Under 1 mile" : `${course.distance} ${course.distance === 1 ? "mile" : "miles"}`;
+    const time = item.querySelector("[data-time]");
+    if (course.sameLocation) time.parentElement.remove();
+    else time.textContent = formatTravelTime(course.duration);
+
+    const labels = document.createElement("div");
+    labels.className = "flex w-full cursor-default flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.6875rem] sm:text-xs font-semibold";
+
+    function addLabel(text, icon, colour) {
+      const label = document.createElement("span");
+      label.className = `inline-flex items-center gap-1 ${colour}`;
+      const symbol = document.createElement("i");
+      symbol.className = `fa-solid ${icon}`;
+      symbol.setAttribute("aria-hidden", "true");
+      label.append(symbol, text);
+      labels.append(label);
+    }
+
+    const category = course.category?.trim();
+    if (category) {
+      addLabel(`Category ${category.toUpperCase()}`, "fa-layer-group text-emerald-700", "text-slate-600");
+    }
+    if (Number(course.ralph_recommends) === 1) {
+      addLabel("Ralph Recommends", "fa-star text-amber-500", "text-amber-800");
+    }
+    if (Number(course.played) === 1) {
+      addLabel("Played", "fa-flag", "text-sky-800");
+    }
+    if (labels.childElementCount) item.append(labels);
+
+    const view = item.querySelector("button");
+    view.setAttribute("aria-label", `View Course – ${course.name}`);
+    view.onclick = () => {
+      dialog.close();
+      router.navigate(`/viewCourse/${encodeURIComponent(course.id)}`);
+    };
+    list.append(item);
+  }
 }

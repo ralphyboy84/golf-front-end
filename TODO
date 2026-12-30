@@ -73,3 +73,6 @@ prestonfield mapping info wrong - need to update distance table
 Muckhart has 9 hole loops that can be played multiple ways
 
 wishlist functionality
+
+run this to update mapping info
+docker compose -f docker/app/compose.yaml exec web php scripts/updateMapping.php --apply
