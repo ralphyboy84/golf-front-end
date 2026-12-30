@@ -123,7 +123,7 @@ export async function getLeaderBoard() {
 
     content += `</div>`;
   } else {
-    content = "There is no leaderboard available currently";
+    content = '<p class="app-copy">There is no leaderboard available currently</p>';
   }
 
   content += `

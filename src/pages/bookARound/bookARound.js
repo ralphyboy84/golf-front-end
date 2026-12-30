@@ -59,14 +59,14 @@ export async function bookARound() {
 
   const content = `
   <input type='hidden' id='days' value='1' />
-  <p class="mb-4">Check for tee time availability at over 350 courses in Scotland</p>
-  <div class="grid grid-cols-2 gap-4 items-center w-full mb-4">
+  <p class="app-copy mb-4">Check for tee time availability at over 350 courses in Scotland</p>
+  <div class="app-copy grid grid-cols-2 gap-4 items-center w-full mb-4">
     <div class="w-full">Enter Date:</div>
     <div class="w-full"><input type='date' id='start' value='' class='input bg-gray-50 text-gray-900' /></div>
   </div>
   ${alertMsg}
   <div class="grid grid-cols-2 gap-4 items-center w-full mb-4">
-    <div class="w-full">Do you know the name of the course(s) that you are looking to play?:</div>
+    <div class="app-copy w-full">Do you know the name of the course(s) that you are looking to play?:</div>
     <div class="w-full">
       <select id="courseLookingForSelect" class="select w-full appearance-none bg-gray-50 text-gray-900" aria-label="select">
         <option value=''>Select....</option>

@@ -28,7 +28,7 @@ export async function getYourInfo() {
   if (info.username) {
     let content = `
     <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
-      <div class="w-full">Username: ${info.username}</div>
+      <div class="app-copy w-full">Username: ${info.username}</div>
     </div>
     `;
 

@@ -38,7 +38,7 @@ export async function viewCourse(courseId) {
         About the course
       </h5>
 
-      <p class="text-gray-600 leading-relaxed">
+      <p class="app-copy">
         ${nl2br(club.description ?? "")}
       </p>
     </div>
@@ -837,7 +837,7 @@ function buildCourseMedia(club) {
                 Follow the club
               </h5>
 
-              <p class="text-sm text-gray-500 mt-1">
+              <p class="app-copy mt-1">
                 Keep up with the latest news and course updates.
               </p>
             </div>
@@ -856,7 +856,7 @@ function buildCourseMedia(club) {
 
 function scorecardRows(card, holes) {
   if (!Array.isArray(holes) || !holes.length) {
-    return '<p class="py-6">No hole data available for these tees.</p>';
+    return '<p class="app-copy py-6">No hole data available for these tees.</p>';
   }
   const esc = escapeScorecardText;
   const valid = (n) => Number.isInteger(Number(n)) && Number(n) > 0;

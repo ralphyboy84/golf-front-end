@@ -14,7 +14,7 @@ export async function courseDirectory() {
   const content = `
     <input type="hidden" id="days" value="1" />
 
-    <p class="mb-4">
+    <p class="app-copy mb-4">
       Use our course directory to view any golf course in Scotland.
     </p>
 

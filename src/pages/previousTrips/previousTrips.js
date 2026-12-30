@@ -10,7 +10,7 @@ export function previousTrips() {
     app.innerHTML = buildCard(
       "fraserburgh",
       "Cannot Find Search",
-      "You do not seem to have made any previous searches",
+      '<p class="app-copy">You do not seem to have made any previous searches</p>',
       "noPreviousSearches",
     );
     return;

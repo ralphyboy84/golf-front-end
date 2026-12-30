@@ -30,7 +30,7 @@ export async function dayAvailability() {
 
   const content = `
   <input type='hidden' id='days' value='1' />
-  <p class="mb-4">Check for tee time availability at any course in Scotland.</p>
+  <p class="app-copy mb-4">Check for tee time availability at any course in Scotland.</p>
   <div class="grid grid-cols-2 gap-4 items-center w-full">
     <div class="w-full">Enter Date:</div>
     <div class="w-full"><input type='date' id='start' value='' class='input bg-gray-50 text-gray-900' /></div>
@@ -116,7 +116,7 @@ export async function searchForAvailability() {
 
   if (!selectBoxValues.length) {
     document.getElementById("resultsDiv").innerHTML =
-      "You have not selected any courses";
+      '<p class="app-copy">You have not selected any courses</p>';
     return;
   }
 
@@ -351,7 +351,7 @@ function displayContent(msg, travelInfo, courseId, weather) {
   let tempStr = "";
 
   if (temp) {
-    tempStr = `<p class="card-text">${temp}</p>`;
+    tempStr = `<p class="app-copy card-text">${temp}</p>`;
   }
 
   const content = `
@@ -466,7 +466,7 @@ function getClickHereForMoreInfoButton(msg, courseId) {
 
 function getOpenText(msg) {
   let openText = `
-  <p class="card-text">There is an Open Competition on on this day</p>
+  <p class="app-copy card-text">There is an Open Competition on on this day</p>
   <div class="grid grid-cols-2 md:grid-cols-4 gap-2 w-full">
   `;
 

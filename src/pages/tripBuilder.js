@@ -212,7 +212,7 @@ export function abstractedFunction(results, numberOfDays, app) {
     setLocalStorageForSearch(numberOfDays, newResults);
   } else if (Object.keys(results).length > numberOfDays) {
     const content = `
-    <p class="mb-4">Too many courses have been returned to build your trip. Check the checkboxes of the courses you would like to include in your trip.</p>
+    <p class="app-copy mb-4">Too many courses have been returned to build your trip. Check the checkboxes of the courses you would like to include in your trip.</p>
     <div class="card-actions justify-center">
       <a href='/reBuildTrip' class="btn btn-primary" id="rebuildMyTripButton">Rebuild Trip</a>
     </div>

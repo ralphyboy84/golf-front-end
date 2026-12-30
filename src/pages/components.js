@@ -409,7 +409,7 @@ export function getModal() {
         <!-- Content -->
 
         <div id="modalContent"
-             class="text-base leading-relaxed text-slate-600">
+             class="app-copy">
         </div>
 
         <!-- Footer -->

@@ -84,7 +84,7 @@ export async function signTheUserUp() {
 
     const content = `
     <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
-      <div class="w-full">Congrats, you have signed up and are logged in!</div>
+      <div class="app-copy w-full">Congrats, you have signed up and are logged in!</div>
     </div>
     `;
 

@@ -12,7 +12,7 @@ export function loadHome() {
         </span>
       </h2>
 
-      <p class="text-base md:text-lg text-slate-500 leading-relaxed">
+      <p class="app-copy">
         Explore Scotland's golf courses, find open competitions
         and track your golfing journey, all in one place.
       </p>

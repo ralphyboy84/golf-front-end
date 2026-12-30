@@ -10,7 +10,7 @@ export async function setOpenCompetitions() {
 
   const content = `
   ${getSteps(1)}
-  <p class="mb-4 text-center">Playing Opens are a great way of playing courses for discounted rates. Please let us know if this is something that interests you or not.</p>
+  <p class="app-copy mb-4 text-center">Playing Opens are a great way of playing courses for discounted rates. Please let us know if this is something that interests you or not.</p>
   <div class="p-3 col-4 d-flex justify-content-center text-center">
     <select id='opensSelect' class="select max-w-sm appearance-none bg-gray-50 text-gray-900" aria-label="select">
       <option value=''>Select....</option>

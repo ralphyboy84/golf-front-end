@@ -168,7 +168,7 @@ async function loadModalContent(button) {
         No upcoming opens
       </h4>
 
-      <p class="mt-2 text-sm text-slate-500">
+      <p class="app-copy mt-2">
         There are currently no open competitions
         listed for this course.
       </p>
@@ -295,7 +295,7 @@ async function loadModalContent(button) {
     );
 
     content = `
-  <p class="mb-5 text-sm text-slate-500">
+  <p class="app-copy mb-5">
     Estimated driving times to selected golf courses.
   </p>
 
@@ -367,7 +367,7 @@ async function loadModalContent(button) {
 
     if (travelTime.length === 0) {
       content += `
-    <p class="py-6 text-center text-sm text-slate-500">
+    <p class="app-copy py-6 text-center">
       No travel times are currently available.
     </p>
   `;

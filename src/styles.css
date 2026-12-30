@@ -9,6 +9,16 @@
     aqua;
 }
 
+@layer components {
+  .app-copy {
+    @apply text-base leading-relaxed text-slate-500;
+
+    @variant md {
+      @apply text-lg leading-relaxed;
+    }
+  }
+}
+
 #map {
   height: 500px;
   width: 100%;
@@ -232,4 +242,14 @@ body {
 
 #scorecardTeeSelect + .ts-wrapper.single.dropdown-active .ts-control::after {
   transform: translateY(-30%) rotate(225deg);
+}
+
+@layer components {
+  .app-copy {
+    @apply text-base leading-relaxed text-slate-500;
+
+    @variant md {
+      @apply text-lg leading-relaxed;
+    }
+  }
 }

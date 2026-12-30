@@ -6,7 +6,7 @@ export function logOut() {
 
   const content = `
   <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
-    <div class="w-full">Are you sure you want to sign out? Click the button below if you are.</div>
+    <div class="app-copy w-full">Are you sure you want to sign out? Click the button below if you are.</div>
   </div>
   <div class="card-actions justify-center">
     <a id="logOutButton" class="btn btn-primary">Sign Me Out</a>
@@ -32,7 +32,7 @@ export async function logTheUserOut() {
 
   const content = `
   <div class="grid grid-cols-1 gap-4 items-center w-full mb-4">
-    <div class="w-full">You have now been logged out.</div>
+    <div class="app-copy w-full">You have now been logged out.</div>
   </div>
   `;
 
