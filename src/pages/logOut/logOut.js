@@ -13,7 +13,16 @@ export function logOut() {
   </div>
   `;
 
-  app.innerHTML = buildCard("stonehaven", "Log Out", content, "logOut");
+  app.innerHTML = buildCard(
+    "stonehaven",
+    "Log Out",
+    content,
+    "logOut",
+    false,
+    false,
+    false,
+    "course",
+  );
 }
 
 export async function logTheUserOut() {
@@ -27,7 +36,16 @@ export async function logTheUserOut() {
   </div>
   `;
 
-  app.innerHTML = buildCard("royalaberdeen", "Log Out", content, "logOut");
+  app.innerHTML = buildCard(
+    "royalaberdeen",
+    "Log Out",
+    content,
+    "logOut",
+    false,
+    false,
+    false,
+    "course",
+  );
 
   getLogOutButtons();
 }
