@@ -198,7 +198,7 @@ async function loadLeaderBoardModalContent(userid, saved = {}) {
   const body = document.getElementById("modalContent");
   const header = document.getElementById("modalHeader");
 
-  const own = viewer === userid;
+  const own = !!viewer && viewer.toLowerCase() === userid.toLowerCase();
   const compare = viewer && !own;
 
   header.textContent = own ? "Your courses" : `Courses played by ${userid}`;
