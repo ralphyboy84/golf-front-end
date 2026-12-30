@@ -74,6 +74,36 @@ export function loadHome() {
       location: "Elie",
       courseId: "elie",
     },
+    {
+      image: "kingsbarns2.jpg",
+      location: "Kingsbarns",
+      courseId: "kingsbarns",
+    },
+    {
+      image: "panmure2.jpg",
+      location: "Panmure",
+      courseId: "panmure",
+    },
+    {
+      image: "arbroath2.jpg",
+      location: "Arbroath",
+      courseId: "arbroath",
+    },
+    {
+      image: "gleneagles2.jpg",
+      location: "Gleneagles Queens",
+      courseId: "gleneaglesqueens",
+    },
+    {
+      image: "montrose2.jpg",
+      location: "Montrose",
+      courseId: "montrosegolflinks",
+    },
+    {
+      image: "monifieth2.jpg",
+      location: "Monifieth",
+      courseId: "monifieth",
+    },
   ];
 
   const selectedImage =
