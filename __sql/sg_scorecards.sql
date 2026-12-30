@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: database
--- Generation Time: Dec 29, 2026 at 03:12 PM
+-- Generation Time: Dec 30, 2026 at 02:16 PM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -1801,7 +1801,42 @@ INSERT INTO `sg_scorecards` (`id`, `course_id`, `marker_id`, `gender`, `layout_c
 (1802, 'Whitecraigs', 2336, 'M', 'FULL', 'Purple', '800080', 68.00, 121, '2026-12-29 14:53:28'),
 (1803, 'Whitecraigs', 3304, 'M', 'FULL', 'Red Men', 'ff0000', 66.40, 117, '2026-12-29 14:53:28'),
 (1804, 'Whitecraigs', 2485, 'M', 'FULL', 'Blue', '0000ff', 65.00, 114, '2026-12-29 14:53:28'),
-(1805, 'Whitecraigs', 84445, 'M', 'FULL', 'Wee Course', '000000', 51.80, 75, '2026-12-29 14:53:28');
+(1805, 'Whitecraigs', 84445, 'M', 'FULL', 'Wee Course', '000000', 51.80, 75, '2026-12-29 14:53:28'),
+(1806, 'belleisle', 76493, 'M', 'FULL', 'White', 'ffffff', 72.10, 122, '2026-12-30 14:04:28'),
+(1807, 'belleisle', 76495, 'M', 'FULL', 'Yellow', 'ffff00', 70.20, 119, '2026-12-30 14:04:28'),
+(1808, 'belleisle', 78004, 'M', 'FULL', 'Red', 'ff0000', 68.00, 116, '2026-12-30 14:04:28'),
+(1809, 'boatofgarten', 1690, 'M', 'FULL', 'White', 'ffffff', 69.40, 131, '2026-12-30 14:04:28'),
+(1810, 'boatofgarten', 1691, 'M', 'FULL', 'Yellow', 'ffff00', 68.50, 130, '2026-12-30 14:04:28'),
+(1811, 'boatofgarten', 3042, 'M', 'FULL', 'Red', 'ff0000', 65.80, 125, '2026-12-30 14:04:28'),
+(1812, 'boatofgarten', 3228, 'M', 'FULL', 'Blue', '0000ff', 63.20, 117, '2026-12-30 14:04:28'),
+(1813, 'elie', 2697, 'M', 'FULL', 'White', 'ffffff', 70.50, 124, '2026-12-30 14:04:29'),
+(1814, 'elie', 2727, 'M', 'FULL', 'Yellow', 'ffff00', 69.30, 121, '2026-12-30 14:04:29'),
+(1815, 'elie', 3366, 'M', 'FULL', 'Green', '008000', 68.20, 118, '2026-12-30 14:04:29'),
+(1816, 'galashiels', 2614, 'M', 'FULL', 'Blue', '0000ff', 67.00, 115, '2026-12-30 14:04:29'),
+(1817, 'galashiels', 3128, 'M', 'FULL', 'Red', 'ff0000', 65.90, 115, '2026-12-30 14:04:29'),
+(1818, 'galashiels', 2358, 'M', 'FULL', 'White', 'ffffff', 66.70, 113, '2026-12-30 14:04:29'),
+(1819, 'galashiels', 74513, 'M', 'FULL', 'Winter', '000000', 65.70, 111, '2026-12-30 14:04:29'),
+(1820, 'kingussie', 2743, 'M', 'FULL', 'White Composite 9', 'ffffff', 70.80, 130, '2026-12-30 14:04:29'),
+(1821, 'kingussie', 2744, 'M', 'FULL', 'Yellow Composite 9', 'ffff00', 69.80, 128, '2026-12-30 14:04:29'),
+(1822, 'kingussie', 2741, 'M', 'FULL', 'White', 'ffffff', 68.40, 125, '2026-12-30 14:04:29'),
+(1823, 'kingussie', 2740, 'M', 'FULL', 'Yellow', 'ffff00', 67.50, 123, '2026-12-30 14:04:29'),
+(1824, 'kingussie', 80266, 'M', 'FULL', 'Red', 'ff0000', 66.20, 119, '2026-12-30 14:04:29'),
+(1825, 'largs', 2845, 'M', 'FULL', 'White', 'ffffff', 70.80, 133, '2026-12-30 14:04:30'),
+(1826, 'largs', 1743, 'M', 'FULL', 'White Composite', 'ffffff', 70.80, 132, '2026-12-30 14:04:30'),
+(1827, 'largs', 77093, 'M', 'FULL', 'Yellow Composite 18H', 'ffff00', 69.40, 131, '2026-12-30 14:04:30'),
+(1828, 'largs', 1742, 'M', 'FULL', 'Yellow', 'ffff00', 69.00, 130, '2026-12-30 14:04:30'),
+(1829, 'largs', 58816, 'M', 'FULL', 'Red', 'ff0000', 67.40, 127, '2026-12-30 14:04:30'),
+(1830, 'largs', 77603, 'M', 'FULL', 'Junior', '000000', 58.70, 104, '2026-12-30 14:04:30'),
+(1831, 'thornhill', 1437, 'M', 'FULL', 'White', 'ffffff', 70.30, 128, '2026-12-30 14:04:31'),
+(1832, 'thornhill', 2623, 'M', 'FULL', 'Yellow', 'ffff00', 68.90, 125, '2026-12-30 14:04:31'),
+(1833, 'thornhill', 84159, 'M', 'FULL', 'Red', 'ff0000', 66.60, 121, '2026-12-30 14:04:31'),
+(1834, 'seafield', 76514, 'M', 'FULL', 'Black', '000000', 66.50, 111, '2026-12-30 14:05:36'),
+(1835, 'seafield', 76517, 'M', 'FULL', 'Yellow', 'ffff00', 64.60, 106, '2026-12-30 14:05:36'),
+(1836, 'seafield', 76520, 'M', 'FULL', 'Green', '008000', 63.80, 103, '2026-12-30 14:05:36'),
+(1837, 'seafield', 116605, 'M', 'FULL', 'Winter Blue', '0000ff', 63.20, 102, '2026-12-30 14:05:36'),
+(1838, 'broomieknowe', 1971, 'M', 'FULL', 'White', 'ffffff', 69.70, 123, '2026-12-30 14:06:41'),
+(1839, 'broomieknowe', 1970, 'M', 'FULL', 'Yellow', 'ffff00', 68.00, 120, '2026-12-30 14:06:41'),
+(1840, 'broomieknowe', 1969, 'M', 'FULL', 'Red', 'ff0000', 66.60, 117, '2026-12-30 14:06:41');
 
 --
 -- Indexes for dumped tables
@@ -1822,7 +1857,7 @@ ALTER TABLE `sg_scorecards`
 -- AUTO_INCREMENT for table `sg_scorecards`
 --
 ALTER TABLE `sg_scorecards`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1806;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1841;
 
 --
 -- Constraints for dumped tables
