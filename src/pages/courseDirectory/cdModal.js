@@ -279,6 +279,10 @@ async function loadModalContent(button) {
       </span>
     `;
   } else if (toShow === "nearbyCourses") {
+    const { nearbyReturn, ...rest } = history.state ?? {};
+    const courseId = button.dataset.courseid;
+    const saved = nearbyReturn?.courseId === courseId ? nearbyReturn : null;
+    if (saved) history.replaceState(rest, "");
     const body = dialog.querySelector("#modalContent");
     dialog.querySelector("#modalHeader").innerHTML = `
       <span class="flex items-center gap-3">
@@ -296,7 +300,7 @@ async function loadModalContent(button) {
     try {
       const courses = await getNearbyCourses(button.dataset.courseid);
       if (request !== modalRequest || !dialog.open) return;
-      renderNearbyCourses(dialog, body, courses);
+      renderNearbyCourses(dialog, body, courses, courseId, saved);
     } catch {
       if (request !== modalRequest || !dialog.open) return;
       body.innerHTML = `<p role="alert">We couldn’t load nearby courses.</p>
@@ -442,7 +446,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function renderNearbyCourses(dialog, body, courses) {
+function renderNearbyCourses(dialog, body, courses, courseId, saved) {
   if (!Array.isArray(courses)) throw new Error("Unexpected nearby courses");
   if (!courses.length) {
     body.textContent = "We don’t have nearby driving distances for this course yet.";
@@ -508,10 +512,30 @@ function renderNearbyCourses(dialog, body, courses) {
 
     const view = item.querySelector("button");
     view.setAttribute("aria-label", `View Course – ${course.name}`);
+    if (saved?.selectedId === course.id) {
+      view.dataset.restoreFocus = "true";
+    }
     view.onclick = () => {
+      // Annotate the current entry without adding a separate modal history step.
+      history.replaceState({
+        ...history.state,
+        nearbyReturn: {
+          courseId,
+          selectedId: course.id,
+          scrollTop: list.scrollTop,
+          boxScrollTop: body.closest(".modal-box")?.scrollTop ?? 0,
+        },
+      }, "");
       dialog.close();
       router.navigate(`/viewCourse/${encodeURIComponent(course.id)}`);
     };
     list.append(item);
+  }
+
+  if (saved) {
+    list.scrollTop = saved.scrollTop;
+    const box = body.closest(".modal-box");
+    if (box) box.scrollTop = saved.boxScrollTop;
+    list.querySelector("[data-restore-focus]")?.focus({ preventScroll: true });
   }
 }

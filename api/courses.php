@@ -5,6 +5,7 @@ session_start();
 require_once "config.php";
 
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
+$mysqli->set_charset("utf8mb4");
 
 $sqlParams = [];
 $selectParams = [];

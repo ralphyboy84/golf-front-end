@@ -31,6 +31,10 @@ export function formatTravelTime(duration) {
 
   const [hours, minutes, seconds] = duration.split(":").map(Number);
 
+  if (hours === 0 && minutes === 0 && seconds >= 0 && seconds < 60) {
+    return "Under 1 min";
+  }
+
   const totalMinutes = Math.round(hours * 60 + minutes + seconds / 60);
 
   if (!Number.isFinite(totalMinutes)) return "N/A";

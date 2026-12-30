@@ -4,8 +4,12 @@ import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
 import TomSelect from "tom-select";
 import "tom-select/dist/css/tom-select.css";
 
+let profileRequest = 0;
+
 export async function viewCourse(courseId) {
+  const request = ++profileRequest;
   const courseInfo = await getCourse(courseId);
+  if (request !== profileRequest) return;
 
   const firstKey = Object.keys(courseInfo)[0];
   const club = courseInfo[firstKey];
@@ -152,6 +156,13 @@ export async function viewCourse(courseId) {
         .querySelector(`[data-tee-index="${selectedIndex}"]`)
         ?.focus({ preventScroll: true });
     });
+  }
+
+  // Reopen the list only on the profile we left via View Course.
+  if (history.state?.nearbyReturn?.courseId === firstKey) {
+    const trigger = document.querySelector('#app [data-toshow="nearbyCourses"]');
+    trigger?.focus({ preventScroll: true });
+    trigger?.click();
   }
 
   // Process Instagram reels
