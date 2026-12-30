@@ -1,272 +1,273 @@
 import { Calendar } from "@fullcalendar/core";
 import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
-import { getAllOpensEndPoint, getRegions } from "../pages/api";
-import { populateSelectOptionsForRegionFilter } from "../pages/selectBoxes";
-import { getFullCourseList, getLoggedInUserInfo } from "../pages/api";
-import { getBrowserLocation } from "../pages/mapping";
-import { getYouHavePlayedSelect } from "../pages/components";
+import {
+  getAllOpensEndPoint,
+  getRegions,
+  getFullCourseList,
+  getLoggedInUserInfo,
+} from "./api";
+import { populateSelectOptionsForRegionFilter } from "./selectBoxes";
+import { getBrowserLocation } from "./mapping";
+import { buildCard } from "./components";
+import "./opens.css";
 
-let eventsFetched = false;
-let endpoint = getAllOpensEndPoint;
 let calendar;
-let eventsCache = []; // will store events after first fetch
+let source;
+let cached;
+const field = (id) => document.getElementById(id);
 
-export async function openSearcher() {
-  const data = await getRegions();
-  const courses = await getFullCourseList();
-  const loggedIn = await getLoggedInUserInfo();
-
-  let youHavePlayed = "";
-
-  if (loggedIn.username) {
-    youHavePlayed = getYouHavePlayedSelect();
-  }
-
-  document.getElementById("app").innerHTML = `
-  <div class="flex justify-center mb-6">
-    <div class="card sm:max-w-sm md:max-w-xl bg-gray-100 border border-base-300 rounded-xl text-gray-900 overflow-hidden">
-      <figure><img src="images/LochLomond.jpg" alt="Watch" /></figure>
-    </div>
-  </div>
-  <details id="openFilters" class="collapse bg-base-100 border-base-300 border">
-    <summary class="collapse-title font-semibold">Show Filters</summary>
-    <div class="collapse-content text-md">
-      <div id="innerFilterDiv" class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
-        Keyword Search: 
-        <label class="input">
-          <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-            <g
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              stroke-width="2.5"
-              fill="none"
-              stroke="currentColor"
-            >
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </g>
-          </svg>
-          <input type="search" id="keywordSearch" required placeholder="Enter a phrase like ladies, gents, mixed etc." />
+function filters(signedIn) {
+  const select = (title, id, options = "") => `
+    <label>${title}
+      <select id="${id}" class="select w-full mt-1 font-normal rounded-xl">
+        <option value="">Any</option>${options}
+      </select>
+    </label>`;
+  const choices =
+    '<option value="Yes">Yes</option><option value="No">No</option>';
+  return `
+    <details id="openFilters" class="group rounded-xl border border-slate-200 bg-slate-50">
+      <summary class="flex cursor-pointer items-center gap-3 p-4 text-slate-800 font-semibold">
+        <i class="fa-solid fa-sliders text-sky-700" aria-hidden="true"></i>
+        Filter competitions
+        <span id="appliedCount" class="text-xs text-sky-700"></span>
+        <i class="fa-solid fa-chevron-down ml-auto text-xs group-open:rotate-180" aria-hidden="true"></i>
+      </summary>
+      <div id="innerFilterDiv" class="grid gap-4 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 font-semibold">
+        <label>Keyword
+          <input type="search" id="keywordSearch" placeholder="Ladies, seniors, mixed…"
+            class="input mt-1 w-full font-normal rounded-xl">
         </label>
-      </div>
-      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
-        Top 100 Course: 
-        <select id='top100Filter' class="select">
-          <option value='' selected>Select...</option>
-          <option value='Yes'>Yes</option>
-          <option value='No'>No</option>
-        </select>
-      </div>
-      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">    
-        Course:
-        <select id='courseListSelect' class="select max-w-sm appearance-none bg-gray-50 text-gray-900" aria-label="select">
-          <option value=''>Select....</option>
-        </select> 
-      </div>
-      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
-        Region: 
-        <select id='regionFilter' class="select">
-          <option value='' selected>Select...</option>
-        </select>
-      </div>
-      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
-        Use Your Location: 
-        <input id="useYourLocationForOpenFiltering" type="checkbox" class="toggle toggle-primary" />
-      </div>
-      <div id="showHowManyMilesDiv" class="flex gap-3 flex-wrap items-center p-2 hidden grid grid-cols-2">
-        How Many Miles From You: 
-        <div class="w-full max-w-xs">
-          <input id="openRange" type="range" min="20000" max="100000" value="0" class="range range-primary" step="20000" />
-          <div class="flex justify-between px-2.5 mt-2 text-xs">
-            <span>|</span>
-            <span>|</span>
-            <span>|</span>
-            <span>|</span>
-            <span>|</span>
-          </div>
-          <div class="flex justify-between px-2.5 mt-2 text-xs">
-            <span>20</span>
-            <span>40</span>
-            <span>60</span>
-            <span>80</span>
-            <span>100</span>
-          </div>
+        ${select("Course", "courseListSelect")}
+        ${select("Region", "opensRegion")}
+        ${select("Top 100 course", "top100Filter", choices)}
+        ${signedIn ? select("Already played", "played", choices) : ""}
+        <label class="flex items-center gap-3 self-center">
+          <input id="useYourLocationForOpenFiltering" type="checkbox" class="toggle toggle-primary">
+          Near me
+        </label>
+        <label id="showHowManyMilesDiv" class="hidden">
+          Distance in miles
+          <input id="openRange" type="range" min="20000" max="100000" value="20000"
+            step="20000" class="range range-sm range-info mt-2 w-full">
+          <span class="flex justify-between text-xs">${[20, 40, 60, 80, 100].map((n) => "<span>" + n + "</span>").join("")}</span>
+        </label>
+        <div class="col-span-full flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn btn-ghost rounded-xl" id="clearFilters">Clear filters</button>
+          <button type="button" class="btn rounded-xl border-none bg-sky-700 hover:bg-sky-800 text-white" id="keyWordFilter">Apply filters</button>
         </div>
       </div>
-      <div class="flex gap-3 flex-wrap items-center p-2 grid grid-cols-2">
-        ${youHavePlayed}
-      </div>
-      <div class="flex text-center justify-center gap-3 mt-3">
-        <a data-navigo class="btn btn-primary" id="clearFilters">Clear Filters</a>
-        <a data-navigo class="btn btn-primary" id="keyWordFilter">Apply Filters</a>
-      </div>
-    </div>
-  </details>
-  <input id="userLocationInfo" class="hidden" value="" />
-  <div id='calendar' class='mt-4'></div>
-  `;
+    </details>`;
+}
 
-  populateSelectOptionsForRegionFilter(data, "regionFilter");
-  initialiseCalendar();
-
-  const select = document.getElementById("courseListSelect");
-
-  Object.entries(courses).forEach(([key, club]) => {
-    const option = document.createElement("option");
-
-    option.value = key; // you can use key or club.courseId etc
-    option.textContent = club.name; // what the user sees
-
-    // Optional: store extra info as data attributes
-    option.dataset.lat = club.location.lat;
-    option.dataset.lon = club.location.lon;
-
-    select.appendChild(option);
-  });
+export async function openSearcher() {
+  calendar?.destroy();
+  calendar = null;
+  source = getAllOpensEndPoint;
+  cached = null;
+  const app = field("app");
+  app.innerHTML = '<p class="app-copy text-center">Loading competitions…</p>';
+  const pending = app.firstElementChild;
+  try {
+    const [regions, courses, user] = await Promise.all([
+      getRegions(),
+      getFullCourseList(),
+      getLoggedInUserInfo(),
+    ]);
+    if (!pending.isConnected) return;
+    const content = `
+      ${filters(user?.username)}
+      <div id="opensNotice" role="status" class="text-sm text-slate-600"></div>
+      <div id="calendar"></div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2 text-xs text-slate-600">
+        <span><i class="fa-solid fa-circle text-emerald-600 mr-1" aria-hidden="true"></i>Available</span>
+        <span><i class="fa-solid fa-circle text-amber-500 mr-1" aria-hidden="true"></i>Unavailable</span>
+      </div>`;
+    app.innerHTML = buildCard(
+      "LochLomond",
+      "Open Competitions",
+      content,
+      "opensPage",
+      false,
+      false,
+      false,
+      "course",
+    );
+    populateSelectOptionsForRegionFilter(regions, "opensRegion");
+    for (const [id, course] of Object.entries(courses)) {
+      field("courseListSelect").add(new Option(course.name, id));
+    }
+    field("keywordSearch").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") field("keyWordFilter").click();
+    });
+    initialiseCalendar();
+  } catch (error) {
+    if (pending.isConnected)
+      pending.textContent =
+        "Couldn’t load competitions. Please refresh the page.";
+    else throw error;
+  }
 }
 
 export function filterByKeyWord() {
-  if (
-    !document.getElementById("keywordSearch").value &&
-    !document.getElementById("top100Filter").value &&
-    !document.getElementById("regionFilter").value &&
-    !document.getElementById("courseListSelect").value &&
-    !document.getElementById("played").value &&
-    !document.getElementById("useYourLocationForOpenFiltering").checked
-  ) {
-    alert("You have not entered anything to filter on....");
-    return;
-  }
-
-  const keyword = document.getElementById("keywordSearch").value;
-  const top100 = document.getElementById("top100Filter").value;
-  const regions = document.getElementById("regionFilter").value;
-  const courses = document.getElementById("courseListSelect").value;
-  const played = document.getElementById("played").value;
-
-  let distance = "";
-  let latlon = "";
-
-  if (document.getElementById("useYourLocationForOpenFiltering").checked) {
-    distance = document.getElementById("openRange").value;
-    latlon = document.getElementById("userLocationInfo").value;
-  }
-
-  const params = new URLSearchParams({
-    keyword,
-    top100,
-    regions,
-    distance,
-    latlon,
-    courses,
-    played,
-  });
-
-  refreshCalendar(`${getAllOpensEndPoint}?${params.toString()}`);
+  const near = field("useYourLocationForOpenFiltering");
+  if (near.checked && !near.dataset.coords) return;
+  const values = {
+    keyword: field("keywordSearch").value.trim(),
+    top100: field("top100Filter").value,
+    regions: field("opensRegion").value,
+    distance: near.checked ? field("openRange").value : "",
+    latlon: near.checked ? near.dataset.coords : "",
+    courses: field("courseListSelect").value,
+    played: field("played")?.value || "",
+  };
+  const count = Object.entries(values).filter(
+    ([key, value]) => key !== "latlon" && value,
+  ).length;
+  field("appliedCount").textContent = count ? count + " active" : "";
+  field("openFilters").open = false;
+  refreshCalendar(
+    count
+      ? getAllOpensEndPoint + "?" + new URLSearchParams(values)
+      : getAllOpensEndPoint,
+  );
 }
 
 export function clearFilters() {
-  document.getElementById("keywordSearch").value = "";
-  document.getElementById("top100Filter").value = "";
-  document.getElementById("regionFilter").value = "";
-  document.getElementById("courseListSelect").value = "";
-  document.getElementById("played").value = "";
-  document.getElementById("useYourLocationForOpenFiltering").checked = "";
-  document.getElementById("showHowManyMilesDiv").classList.add("hidden");
+  for (const input of field("innerFilterDiv").querySelectorAll(
+    "select,input",
+  )) {
+    if (input.type === "checkbox") input.checked = false;
+    else input.value = input.type === "range" ? input.min : "";
+  }
+  field("appliedCount").textContent = "";
+  field("showHowManyMilesDiv").classList.add("hidden");
+  field("keyWordFilter").disabled = false;
+  delete field("useYourLocationForOpenFiltering").dataset.coords;
+  field("opensNotice").textContent = "";
 }
 
 export async function useYourLocationSwitch() {
-  if (document.getElementById("useYourLocationForOpenFiltering").checked) {
-    document.getElementById("showHowManyMilesDiv").classList.remove("hidden");
-
-    const browserLocation = await getBrowserLocation();
-
-    if (document.getElementById("userLocationInfo") && browserLocation.lat) {
-      document.getElementById("userLocationInfo").value =
-        browserLocation.lat + "," + browserLocation.lon;
-    }
-  } else {
-    document.getElementById("showHowManyMilesDiv").classList.add("hidden");
+  const near = field("useYourLocationForOpenFiltering");
+  const apply = field("keyWordFilter");
+  const range = field("showHowManyMilesDiv");
+  delete near.dataset.coords;
+  range.classList.toggle("hidden", !near.checked);
+  apply.disabled = near.checked;
+  if (!near.checked) return;
+  const location = await getBrowserLocation().catch(() => ({}));
+  if (!near.isConnected || !near.checked) return;
+  apply.disabled = false;
+  if (location.lat != null && location.lon != null)
+    near.dataset.coords = location.lat + "," + location.lon;
+  else {
+    near.checked = false;
+    range.classList.add("hidden");
+    field("opensNotice").textContent =
+      "Location unavailable. Try filtering by region.";
   }
 }
 
 function initialiseCalendar() {
-  var calendarEl = document.getElementById("calendar");
-  let initialView = "dayGridMonth";
-
-  if (window.innerWidth < 600) {
-    initialView = "listWeek";
-  }
-
-  calendar = new Calendar(calendarEl, {
-    themeSystem: "bootstrap5",
-    plugins: [dayGridPlugin, timeGridPlugin, listPlugin],
-    initialView,
-    height: "auto", // lets it fill the parent, but can cause tiny height if empty
-    contentHeight: "auto", // similar
-    dayMaxEventRows: true, // optional
-    lazyFetching: true,
-    // Add a minHeight
-    viewDidMount: function (info) {
-      // set a min height for the listWeek container
-      info.el.style.minHeight = "400px"; // adjust as needed
+  const el = field("calendar");
+  const notice = field("opensNotice");
+  const small = window.matchMedia("(max-width: 699px)");
+  let compact = small.matches;
+  calendar = new Calendar(el, {
+    plugins: [dayGridPlugin, listPlugin],
+    initialView: compact ? "listMonth" : "dayGridMonth",
+    firstDay: 1,
+    locale: "en-GB",
+    height: "auto",
+    fixedWeekCount: false,
+    dayMaxEvents: 2,
+    headerToolbar: {
+      left: "prev title next",
+      center: "",
+      right: "today dayGridMonth,listMonth",
     },
-    // events(fetchInfo, success, failure) {
-    //   fetch(endpoint)
-    //     .then((r) => r.json())
-    //     .then(success)
-    //     .catch(failure);
-    // },
-    events: function (fetchInfo, successCallback, failureCallback) {
-      if (!eventsFetched) {
-        // fetch events from server only once
-        fetch(endpoint, {
-          credentials: "include",
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            eventsCache = data; // store them
-            eventsFetched = true; // prevent future fetches
-            successCallback(eventsCache);
-          })
-          .catch((err) => failureCallback(err));
-      } else {
-        // return cached events
-        successCallback(eventsCache);
+    buttonText: { today: "Today", month: "Month", list: "List" },
+    views: {
+      listMonth: {
+        buttonText: "List",
+        listDayFormat: { weekday: "long", day: "numeric", month: "short" },
+        listDaySideFormat: false,
+      },
+    },
+    noEventsContent: "No competitions found for this month.",
+    windowResize() {
+      if (compact === small.matches) return;
+      compact = small.matches;
+      calendar.changeView(compact ? "listMonth" : "dayGridMonth");
+    },
+    events(info, success, failure) {
+      const url = source;
+      if (!cached) {
+        notice.textContent = "Loading competitions…";
+        cached = fetch(url, { credentials: "include" }).then(
+          async (response) => {
+            if (!response.ok) throw new Error("Unable to load opens");
+            const rows = await response.json();
+            if (!Array.isArray(rows)) throw new Error("Invalid opens data");
+            return rows;
+          },
+        );
+      }
+      const pending = cached;
+      pending.then(
+        (rows) => {
+          if (cached === pending) notice.textContent = "";
+          success(rows);
+        },
+        (error) => {
+          if (cached === pending) {
+            cached = null;
+            notice.textContent =
+              "Couldn’t load competitions. Refresh the page to retry.";
+          }
+          failure(error);
+        },
+      );
+    },
+    eventDidMount({ event, el }) {
+      const state = event.extendedProps.availability;
+      el.classList.add(
+        state === "Yes"
+          ? "open-yes"
+          : state === "No"
+            ? "open-no"
+            : "open-other",
+      );
+      const text =
+        event.title +
+        (state === "Yes"
+          ? " · Available"
+          : state === "No"
+            ? " · Unavailable"
+            : "");
+      el.title = text;
+      const link = el.matches("a") ? el : el.querySelector("a");
+      if (link) {
+        link.setAttribute("aria-label", text);
+        if (event.url) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
       }
     },
-    windowResize: function (view) {
-      if (window.innerWidth < 600) {
-        calendar.changeView("listWeek"); // switch to list view on mobile
-        calendar.setOption("height", "auto");
-      } else {
-        calendar.changeView("dayGridMonth"); // back to month on desktop
-      }
-    },
-    eventClick: function (info) {
-      // If event has a URL
-      if (info.event.url) {
-        window.open(info.event.url, "_blank"); // opens in new tab
-        info.jsEvent.preventDefault(); // prevents default FullCalendar behavior
-      }
-    },
-    loading: function (isLoading) {
-      // isLoading is true when fetching starts, false when finished
-      //   var loadingEl = document.getElementById("loading");
-      //   if (isLoading) {
-      //     loadingEl.style.display = "block";
-      //   } else {
-      //     loadingEl.style.display = "none";
-      //   }
+    eventClick(info) {
+      if (!info.event.url) return;
+      info.jsEvent.preventDefault();
+      if (/^https?:\/\//i.test(info.event.url))
+        window.open(info.event.url, "_blank", "noopener,noreferrer");
     },
   });
   calendar.render();
 }
 
 export function refreshCalendar(endPointToUse) {
-  eventsFetched = false;
-  endpoint = endPointToUse;
-  calendar.refetchEvents();
+  source = endPointToUse;
+  cached = null;
+  calendar?.refetchEvents();
 }
