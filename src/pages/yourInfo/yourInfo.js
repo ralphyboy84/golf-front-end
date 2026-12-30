@@ -14,6 +14,7 @@ import {
   getYouHavePlayedSelect,
   getCourseCategorySelect,
   getRegionSelect,
+  buildCourseProgress,
 } from "../../pages/components";
 import { populateSelectOptionsForRegionFilter } from "../../pages/selectBoxes";
 import { MarkerClusterGroup } from "leaflet.markercluster";
@@ -580,34 +581,6 @@ export function displayLinksCourseProgress(stats) {
       "links",
       "Yes",
     )}
-  `;
-}
-
-function buildCourseProgress(name, played, total, percentage, type, id) {
-  return `
-      <div data-type='${type}' data-value='${id}' class='filterProgressMap'>
-          <div class="flex justify-between items-center mb-1">
-              <span class="font-semibold">
-                  ${name}
-              </span>
-
-              <span class="text-sm">
-                  ${played}/${total} played
-                  <span class="font-bold ml-2">
-                      ${percentage}%
-                  </span>
-              </span>
-          </div>
-
-          <progress
-              class="progress ${
-                percentage === 100 ? "progress-success" : "progress-info"
-              } w-full"
-              value="${percentage}"
-              max="100"
-              aria-label="${name} completion">
-          </progress>
-      </div>
   `;
 }
 

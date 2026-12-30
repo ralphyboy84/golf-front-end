@@ -556,3 +556,59 @@ export function getMilesSlider(id, classToUse) {
   </div>
   `;
 }
+
+export function buildCourseProgress(
+  name,
+  played,
+  total,
+  percentage,
+  type = null,
+  id = null,
+  isCurrentUser = false,
+) {
+  const filterAttributes = type
+    ? `data-type="${type}" data-value="${id}" class="filterProgressMap"`
+    : "";
+
+  return `
+    <div ${filterAttributes}>
+
+      <div class="flex flex-col gap-1 mb-1
+        sm:flex-row sm:justify-between sm:items-center">
+
+        <span class="font-semibold flex items-center gap-2">
+          ${name}
+
+          ${
+            isCurrentUser
+              ? `<span class="bg-blue-100 text-blue-800
+                  text-xs font-semibold px-2 py-0.5
+                  rounded-full">
+                  You
+                </span>`
+              : ""
+          }
+        </span>
+
+        <span class="text-sm shrink-0">
+          ${played}/${total} played
+
+          <span class="font-bold ml-2">
+            ${percentage}%
+          </span>
+        </span>
+
+      </div>
+
+      <progress
+        class="progress ${
+          Number(percentage) === 100 ? "progress-success" : "progress-info"
+        } w-full"
+        value="${percentage}"
+        max="100"
+        aria-label="${name} completion">
+      </progress>
+
+    </div>
+  `;
+}

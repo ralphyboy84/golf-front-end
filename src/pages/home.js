@@ -58,6 +58,11 @@ export function loadHome() {
       location: "Cruden Bay",
       courseId: "crudenbay",
     },
+    {
+      image: "elie.jpg",
+      location: "Elie",
+      courseId: "elie",
+    },
   ];
 
   const selectedImage =
