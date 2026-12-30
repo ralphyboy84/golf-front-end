@@ -157,6 +157,7 @@ export function buildCard(
   let imageLocationString = "";
 
   const isCourse = variant === "course";
+  const isHomeHero = isCourse && id === "homePage" && !!imageLocation;
   const headerIconString = headerIcon || "";
 
   if (badges) {
@@ -179,22 +180,23 @@ export function buildCard(
   if (imageLocation) {
     imageLocationString = `
     <a href="/viewCourse/${imageLocation.courseId}"
-       data-navigo
-       class="flex items-center gap-2
-         w-fit shrink-0
-         rounded-lg bg-black/35
-         px-3 py-1.5
-         text-xs md:text-sm
-         font-medium text-white/90
-         backdrop-blur-sm
-         border border-white/15
-         shadow-sm
-         hover:bg-black/60
-         hover:border-white/40
-         hover:text-white
-         hover:scale-105
-         transition-all duration-200
-         cursor-pointer">
+      data-navigo
+      class="flex items-center gap-2
+        ${isHomeHero ? "max-md:absolute max-md:top-4 max-md:right-4 max-md:bg-black/55" : ""}
+        w-fit shrink-0
+        rounded-lg bg-black/35
+        px-3 py-1.5
+        text-xs md:text-sm
+        font-medium text-white/90
+        backdrop-blur-sm
+        border border-white/15
+        shadow-sm
+        hover:bg-black/60
+        hover:border-white/40
+        hover:text-white
+        hover:scale-105
+        transition-all duration-200
+        cursor-pointer">
 
       <i class="fa-solid fa-location-dot text-sky-300"
          aria-hidden="true"></i>
@@ -242,6 +244,7 @@ export function buildCard(
           <!-- Course name and photograph location -->
 
           <div class="absolute bottom-0 left-0 right-0
+            ${isHomeHero ? "max-md:top-0 max-md:justify-end" : ""}
             p-5 md:p-8
             flex flex-col gap-3
             md:flex-row md:items-end md:justify-between">
