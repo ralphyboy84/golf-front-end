@@ -48,7 +48,9 @@ export async function getLeaderBoard() {
           ? ((player.Total / player.totalCourses) * 100).toFixed(2)
           : "0.00";
 
-      const isCurrentUser = !!info?.username && info.username === player.userid;
+      const isCurrentUser =
+        !!info?.username &&
+        info.username.toLowerCase() === player.userid.toLowerCase();
 
       const bgColor = isCurrentUser
         ? "bg-blue-50 border-blue-200"
@@ -123,7 +125,8 @@ export async function getLeaderBoard() {
 
     content += `</div>`;
   } else {
-    content = '<p class="app-copy">There is no leaderboard available currently</p>';
+    content =
+      '<p class="app-copy">There is no leaderboard available currently</p>';
   }
 
   content += `
