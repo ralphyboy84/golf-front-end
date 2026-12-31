@@ -14,6 +14,7 @@ import { buildFullTripSummary } from "./pages/buildFullTripSummary.js";
 import { buildTrip } from "./pages/tripBuilder.js";
 import { reBuildTrip } from "./pages/reBuildTrip.js";
 import { openSearcher } from "./pages/calendar.js";
+import { aboutMe } from "./pages/aboutMe.js";
 import { loadHome } from "./pages/home.js";
 import { dayAvailability } from "./pages/dayAvailability.js";
 import {
@@ -48,6 +49,7 @@ router
   .on("/openSearcher", openSearcher)
   .on("/dayAvailability", dayAvailability)
   .on("/bookARound", bookARound)
+  .on("/aboutMe", aboutMe)
   .on("/courseDirectory", courseDirectory)
   .on("/previousTrips", previousTrips)
   .on("/openCompetitions", setOpenCompetitions)
