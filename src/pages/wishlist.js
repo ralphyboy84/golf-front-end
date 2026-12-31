@@ -82,6 +82,27 @@ function openLabel(open) {
   );
 }
 
+function openEntry(open) {
+  const label = openLabel(open);
+  if (!/^https?:\/\//i.test(open.url ?? "")) {
+    return document.createTextNode(label);
+  }
+
+  const link = document.createElement("a");
+  link.href = open.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className =
+    "block py-1 font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950";
+  link.textContent = label;
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-arrow-up-right-from-square ml-2 text-xs";
+  icon.setAttribute("aria-hidden", "true");
+  link.append(icon);
+  link.setAttribute("aria-label", label + " (opens in a new tab)");
+  return link;
+}
+
 function courseRow(course, remove) {
   const row = document.createElement("article");
   row.className =
@@ -105,7 +126,7 @@ function courseRow(course, remove) {
         </button>
       </div>
       <div data-opens class="my-4 text-sm"></div>
-      <a class="${primary} w-full sm:w-auto" data-navigo>View Course
+      <a class="${primary} w-full sm:w-auto" data-view-course>View Course
         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </a>
     </div>`;
@@ -123,9 +144,36 @@ function courseRow(course, remove) {
   if (course.category)
     category.textContent = "Category " + course.category.toUpperCase();
   else category.remove();
-  const link = row.querySelector("a");
+  const link = row.querySelector("[data-view-course]");
   link.href = "/viewCourse/" + encodeURIComponent(course.id);
   link.setAttribute("aria-label", "View Course – " + course.name);
+  link.onclick = (event) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    const expanded = [
+      ...document.querySelectorAll("#wishPanel details[open]"),
+    ].map((details) => details.dataset.courseId);
+    history.replaceState(
+      {
+        ...history.state,
+        wishlistReturn: {
+          pageY: window.scrollY,
+          expanded,
+          courseId: course.id,
+        },
+      },
+      "",
+    );
+    router.navigate(link.pathname, { stateObj: { fromWishlist: true } });
+  };
+  link.dataset.courseId = course.id;
   const button = row.querySelector("button");
   button.setAttribute("aria-label", "Remove " + course.name + " from wishlist");
   button.onclick = () => remove(course, button);
@@ -134,16 +182,17 @@ function courseRow(course, remove) {
     opens.classList.add("bg-sky-50", "rounded-xl", "p-3", "text-sky-900");
     opens.innerHTML = `<div class="font-semibold text-xs text-sky-700 mb-1">
       <i class="fa-regular fa-calendar-days mr-1" aria-hidden="true"></i> Next open</div>`;
-    opens.append(openLabel(course.opens[0]));
+    opens.append(openEntry(course.opens[0]));
     if (course.opens.length > 1) {
       const more = document.createElement("details");
+      more.dataset.courseId = course.id;
       more.innerHTML = `<summary class="mt-2 cursor-pointer font-semibold text-sky-700">
         ${course.opens.length - 1} more ${course.opens.length === 2 ? "open" : "opens"}
       </summary>`;
       for (const open of course.opens.slice(1)) {
         const entry = document.createElement("p");
         entry.className = "mt-2";
-        entry.textContent = openLabel(open);
+        entry.append(openEntry(open));
         more.append(entry);
       }
       opens.append(more);
@@ -171,7 +220,9 @@ export async function showWishlist() {
     false,
     "course",
   );
-  window.scrollTo({ top: 0, behavior: "instant" });
+  const { wishlistReturn, ...rest } = history.state ?? {};
+  if (wishlistReturn) history.replaceState(rest, "");
+  else window.scrollTo({ top: 0, behavior: "instant" });
   const panel = app.querySelector("#wishPanel");
   const feedback = panel.querySelector("[data-feedback]");
   const list = panel.querySelector("[data-list]");
@@ -225,7 +276,20 @@ export async function showWishlist() {
 
   try {
     ({ courses, token } = await wishlistRequest());
-    if (panel.isConnected) render();
+    if (!panel.isConnected) return;
+    render();
+    if (wishlistReturn) {
+      for (const details of list.querySelectorAll("details")) {
+        details.open = wishlistReturn.expanded.includes(
+          details.dataset.courseId,
+        );
+      }
+      const previous = [...list.querySelectorAll("[data-view-course]")].find(
+        (link) => link.dataset.courseId === wishlistReturn.courseId,
+      );
+      previous?.focus({ preventScroll: true });
+      window.scrollTo({ top: wishlistReturn.pageY, behavior: "instant" });
+    }
   } catch (error) {
     if (!panel.isConnected) return;
     if (error.status === 401) {

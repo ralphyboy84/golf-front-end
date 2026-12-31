@@ -15,6 +15,44 @@ function wishlistResponse(array $data, int $status = 200): never
     exit;
 }
 
+// Use competition-specific destinations, never the ordinary visitor tee sheet.
+function wishlistOpenUrl(array $row): ?string
+{
+    $id = trim((string) $row["openid"]);
+    if ($id === "" || $id === "0") {
+        return null;
+    }
+    $id = rawurlencode($id);
+    switch (strtolower(trim((string) $row["openBookingSystem"]))) {
+        case "brs":
+            $domain = trim((string) $row["brsDomain"]);
+            if ($domain === "" || $domain === "0") {
+                return null;
+            }
+            return "https://visitors.brsgolf.com/" . rawurlencode($domain)
+                . "#/open-competitions/$id/teesheet";
+
+        case "clubv1":
+            $token = trim((string) $row["token"]);
+            if ($token === "" || $token === "0") {
+                return null;
+            }
+            return "https://howdidido-whs.clubv1.com/hdidbooking/open?token="
+                . rawurlencode($token) . "&cid=$id&rd=1";
+
+        case "intelligent":
+            $base = rtrim(trim((string) $row["baseUrl"]), "/");
+            if (!filter_var($base, FILTER_VALIDATE_URL)
+                || !preg_match('~^https?://[^/?#@]+(?:/[^?#]*)?$~i', $base)) {
+                return null;
+            }
+            return "$base/competition2.php?tab=details&compid=$id";
+
+        default:
+            return null;
+    }
+}
+
 $method = $_SERVER["REQUEST_METHOD"];
 if ($method === "OPTIONS") {
     http_response_code(204);
@@ -92,6 +130,7 @@ try {
     // when the legacy clubs table and the new wishlist have different collations.
     $result = $db->execute_query(
         "SELECT c.id, c.name, c.region, c.image, c.category, c.ralph_recommends,
+                c.openBookingSystem, c.brsDomain, c.baseUrl, o.openid, o.token,
                 o.name AS open_name, DATE(o.date) AS open_date
          FROM user_wish_list w
          JOIN clubs c ON c.id = BINARY w.courseid
@@ -117,6 +156,7 @@ try {
             $courses[$key]["opens"][] = [
                 "date" => $row["open_date"],
                 "name" => $row["open_name"],
+                "url" => wishlistOpenUrl($row),
             ];
         }
     }

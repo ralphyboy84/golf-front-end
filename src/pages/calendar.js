@@ -1,3 +1,4 @@
+import { filterPanel, filterSelect as select, yesNo as choices } from "./filterPanel";
 import { Calendar } from "@fullcalendar/core";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import listPlugin from "@fullcalendar/list";
@@ -18,23 +19,14 @@ let cached;
 const field = (id) => document.getElementById(id);
 
 function filters(signedIn) {
-  const select = (title, id, options = "") => `
-    <label>${title}
-      <select id="${id}" class="select w-full mt-1 font-normal rounded-xl">
-        <option value="">Any</option>${options}
-      </select>
-    </label>`;
-  const choices =
-    '<option value="Yes">Yes</option><option value="No">No</option>';
-  return `
-    <details id="openFilters" class="group rounded-xl border border-slate-200 bg-slate-50">
-      <summary class="flex cursor-pointer items-center gap-3 p-4 text-slate-800 font-semibold">
-        <i class="fa-solid fa-sliders text-sky-700" aria-hidden="true"></i>
-        Filter competitions
-        <span id="appliedCount" class="text-xs text-sky-700"></span>
-        <i class="fa-solid fa-chevron-down ml-auto text-xs group-open:rotate-180" aria-hidden="true"></i>
-      </summary>
-      <div id="innerFilterDiv" class="grid gap-4 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 font-semibold">
+  return filterPanel({
+    title: "Filter competitions",
+    id: "openFilters",
+    count: "appliedCount",
+    fields: "innerFilterDiv",
+    clear: "clearFilters",
+    apply: "keyWordFilter",
+    content: `
         <label>Keyword
           <input type="search" id="keywordSearch" placeholder="Ladies, seniors, mixed…"
             class="input mt-1 w-full font-normal rounded-xl">
@@ -53,12 +45,8 @@ function filters(signedIn) {
             step="20000" class="range range-sm range-info mt-2 w-full">
           <span class="flex justify-between text-xs">${[20, 40, 60, 80, 100].map((n) => "<span>" + n + "</span>").join("")}</span>
         </label>
-        <div class="col-span-full flex flex-wrap justify-end gap-2">
-          <button type="button" class="btn btn-ghost rounded-xl" id="clearFilters">Clear filters</button>
-          <button type="button" class="btn rounded-xl border-none bg-sky-700 hover:bg-sky-800 text-white" id="keyWordFilter">Apply filters</button>
-        </div>
-      </div>
-    </details>`;
+    `,
+  });
 }
 
 export async function openSearcher() {

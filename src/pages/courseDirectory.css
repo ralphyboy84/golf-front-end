@@ -1,0 +1,106 @@
+#courseDirectoryHeader .card-body,
+#courseDirectoryHeader .ts-wrapper,
+#directoryFields label {
+  min-width: 0;
+}
+#directoryFilters summary::-webkit-details-marker {
+  display: none;
+}
+#courseDirectoryHeader .ts-control {
+  min-height: 2.75rem;
+  padding: 0.65rem 2.8rem 0.65rem 0.9rem;
+  border-radius: 0.75rem;
+  border-color: #cbd5e1;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  background: white;
+  color: #1e293b;
+  box-shadow: none;
+}
+#courseDirectoryHeader .ts-wrapper.focus .ts-control {
+  outline: 2px solid #0284c7;
+  outline-offset: 1px;
+}
+#courseDirectoryHeader .ts-dropdown {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  z-index: 30;
+  font-size: 0.95rem;
+  box-shadow: 0 12px 28px #0f172a1c;
+}
+#courseDirectoryHeader .ts-dropdown .option {
+  padding: 0.65rem 0.9rem;
+}
+#courseDirectoryHeader .ts-control .item {
+  overflow-wrap: anywhere;
+}
+#courseDirectoryHeader .ts-control input {
+  font-size: 1rem;
+}
+#directoryQuick button,
+#directoryViews button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: white;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.6rem 0.85rem;
+  cursor: pointer;
+}
+#directoryQuick button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+}
+#directoryQuick button:hover,
+#directoryViews button:hover {
+  background: #f0f9ff;
+}
+#directoryQuick button[aria-pressed="true"] {
+  background: #e0f2fe;
+  color: #075985;
+  border-color: #0284c7;
+}
+#directoryViews button[aria-pressed="true"] {
+  background: #0369a1;
+  color: white;
+}
+#directoryMap {
+  height: clamp(21rem, 65dvh, 44rem);
+  isolation: isolate;
+  border-radius: 0.9rem;
+}
+#directoryMap .leaflet-popup-content {
+  margin: 16px 24px 16px 16px;
+}
+#directoryMap a.directory-visit {
+  color: white;
+}
+#directoryMap .directory-pin {
+  border: 3px solid white;
+  background: #0369a1;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #0f172a80;
+}
+#directoryMap .directory-pin.played {
+  background: #047857;
+}
+@media (max-width: 699px) {
+  #courseDirectoryHeader .card-body {
+    padding: 1rem;
+  }
+  #courseDirectoryHeader h1 {
+    font-size: 1.6rem;
+  }
+  #directoryQuick button,
+  #directoryViews button {
+    font-size: 0.8rem;
+    padding: 0.55rem 0.65rem;
+  }
+  #directoryFields button {
+    flex-grow: 1;
+  }
+}

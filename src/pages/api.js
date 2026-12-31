@@ -1,5 +1,7 @@
 export async function getFullCourseList() {
-  const res = await fetch(`${import.meta.env.VITE_API_URL}api/getCourses.php`);
+  const res = await fetch(`${import.meta.env.VITE_API_URL}api/getCourses.php`, {
+    credentials: "include",
+  });
   if (!res.ok) throw new Error("Failed to fetch courses");
   return res.json();
 }

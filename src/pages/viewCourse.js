@@ -161,7 +161,8 @@ export async function viewCourse(courseId) {
   }
 
   // Reopen the list only on the profile we left via View Course.
-  const { nearbyReturn, fromNearby, ...rest } = history.state ?? {};
+  const { nearbyReturn, fromNearby, fromWishlist, ...rest } =
+    history.state ?? {};
 
   if (nearbyReturn?.courseId === firstKey) {
     window.scrollTo({
@@ -175,7 +176,7 @@ export async function viewCourse(courseId) {
 
     trigger?.focus({ preventScroll: true });
     trigger?.click();
-  } else if (fromNearby) {
+  } else if (fromNearby || fromWishlist) {
     history.replaceState(rest, "");
 
     window.scrollTo({

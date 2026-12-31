@@ -262,3 +262,9 @@ body {
 body:has(#yourInfoLi:not(.hidden)) #homeTrackProgress {
   display: inline-flex;
 }
+
+/* Full scorecard modal spacing */
+dialog[aria-labelledby="fullCardTitle"] > .modal-box {
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+}
