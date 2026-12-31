@@ -14,3 +14,5 @@ public
 tests_php/.phpunit.result.cache
 api/call/cookies.txt
 api/config.php
+api/config_live.php
+database_updates
