@@ -36,6 +36,9 @@ async function visit(page, signedIn = false, failWishlist = false) {
       coursetype: "links",
       location: { lat: 56.48, lon: -2.77 },
     };
+  courses.extra1.name = "Carnoustie - Championship";
+  courses.extra1.top100 = "1";
+  courses.extra2.name = "Carnoustie - Buddon";
   for (const c of Object.values(courses)) c.loggedIn = Number(signedIn);
   await page.route("https://tile.openstreetmap.org/**", (r) => r.abort());
   await page.route("**/api/getLoggedInUser.php*", (r) =>
@@ -140,4 +143,44 @@ test("type a course name and jump directly to its profile", async ({
     .click();
   await page.locator("#viewCourse").click();
   await expect(page.locator("#anstruther_div")).toBeVisible();
+});
+
+test("course name contains combines with Top 100 and survives a map visit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page);
+  await page.locator('[data-key="top"]').click();
+  const panel = page.locator("#directoryFilters summary");
+  await panel.click();
+  const name = page.getByLabel("Course name contains", { exact: true });
+  await name.fill("  CaRn  ");
+  await name.press("Enter");
+  await expect(page.locator("#directoryCount")).toHaveText("2 active");
+  await expect(page.locator("#resultsDiv h3")).toHaveText(
+    "Carnoustie - Championship",
+  );
+  await page.locator('[data-view="map"]').click();
+  await page.locator(".directory-pin").click();
+  await page
+    .getByRole("link", { name: "View Course – Carnoustie - Championship" })
+    .click();
+  await expect(page.locator("#extra1_div")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#directoryMap")).toBeVisible();
+  await expect(name).toHaveValue("CaRn");
+  await page.locator('[data-view="grid"]').click();
+  await page.locator('[data-key="top"]').click();
+  await expect(page.locator("#directoryTotal")).toHaveText("2 courses");
+  await panel.click();
+  await name.fill("noustie - bud");
+  await page.locator("#directoryApply").click();
+  await expect(page.locator("#resultsDiv h3")).toHaveText(
+    "Carnoustie - Buddon",
+  );
+  await page
+    .getByRole("button", { name: "Remove filter Course name contains" })
+    .click();
+  await expect(name).toHaveValue("");
+  await expect(page.locator("#directoryTotal")).toHaveText("15 courses");
 });

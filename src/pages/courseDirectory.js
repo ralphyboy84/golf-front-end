@@ -32,7 +32,12 @@ function layout(fields) {
     apply: "directoryApply",
     content: Object.entries(fields)
       .map(([key, [title, options]]) =>
-        filterSelect(title, "dir-" + key, options),
+        key === "name"
+          ? `<label>${title}
+              <input id="dir-name" type="search" placeholder="e.g. Carnoustie"
+                enterkeyhint="search" class="input w-full mt-1 font-normal rounded-xl">
+            </label>`
+          : filterSelect(title, "dir-" + key, options),
       )
       .join(""),
   });
@@ -266,6 +271,7 @@ export async function courseDirectory() {
     .sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
 
   const fields = {
+    name: ["Course name contains"],
     region: ["Region", ""],
     type: ["Course type", "<option>Links</option><option>Inland</option>"],
     category: [
@@ -379,7 +385,11 @@ export async function courseDirectory() {
     results.replaceChildren();
     const entries = Object.entries(state.filters);
     const matches = courses.filter((c) =>
-      entries.every(([key, value]) => c[key] === value),
+      entries.every(([key, value]) =>
+        key === "name"
+          ? c.name.toLowerCase().includes(value.toLowerCase())
+          : c[key] === value,
+      ),
     );
     field("directoryTotal").textContent =
       matches.length + (matches.length === 1 ? " course" : " courses");
@@ -401,12 +411,14 @@ export async function courseDirectory() {
       const chip = document.createElement("button");
       chip.className =
         "inline-flex items-center gap-2 bg-sky-50 rounded-lg px-3 py-2 text-xs font-semibold text-sky-800";
-      chip.textContent =
-        fields[key][0] +
-        " · " +
-        Array.from(input(key).options).find((option) => option.value === value)
-          ?.text +
-        " ×";
+      const label =
+        key === "name"
+          ? value
+          : Array.from(input(key).options).find(
+              (option) => option.value === value,
+            )?.text;
+      chip.classList.add("max-w-full", "break-all");
+      chip.textContent = `${fields[key][0]} · ${label} ×`;
       chip.setAttribute("aria-label", "Remove filter " + fields[key][0]);
       chip.onclick = () => apply({ ...state.filters, [key]: "" });
       chips.append(chip);
@@ -448,7 +460,8 @@ export async function courseDirectory() {
   function apply(values) {
     state.filters = {};
     for (const key of keys) {
-      input(key).value = values[key] || "";
+      input(key).value =
+        key === "name" ? (values[key] || "").trim() : values[key] || "";
       if (input(key).value) state.filters[key] = input(key).value;
     }
     state.limit = PAGE;
@@ -460,6 +473,12 @@ export async function courseDirectory() {
   }
   field("directoryApply").onclick = () =>
     apply(Object.fromEntries(keys.map((key) => [key, input(key).value])));
+  input("name").onkeydown = (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      field("directoryApply").click();
+    }
+  };
   field("directoryClear").onclick = clearAll;
   field("directoryQuick").onclick = (event) => {
     const el = event.target.closest("[data-key]");
