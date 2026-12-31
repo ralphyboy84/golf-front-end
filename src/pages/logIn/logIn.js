@@ -93,6 +93,7 @@ export async function logInTheUser() {
 export function setLoginInfoOnUserButton() {
   document.getElementById("logOutLi").classList.remove("hidden");
   document.getElementById("yourInfoLi").classList.remove("hidden");
+  document.getElementById("wishlistLi")?.classList.remove("hidden");
   document.getElementById("logInLi").classList.add("hidden");
   document.getElementById("signUpLi").classList.add("hidden");
   document

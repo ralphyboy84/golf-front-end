@@ -1,6 +1,7 @@
 import { getCourse, getScorecardHoles } from "../pages/api";
 import { buildCard, getSuccessMessage, getModal } from "../pages/components";
 import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
+import { wireWishlistButton } from "./wishlist";
 import TomSelect from "tom-select";
 import "tom-select/dist/css/tom-select.css";
 
@@ -138,6 +139,7 @@ export async function viewCourse(courseId) {
   card += getModal();
 
   document.getElementById("app").innerHTML = card;
+  if (Number(club.loggedIn) === 1) wireWishlistButton(firstKey);
 
   const scorecardContainer = document.getElementById("scorecardContainer");
 
@@ -630,6 +632,13 @@ function buildCourseActions(club, firstKey) {
         Nearby Courses
       </button>
       ${website}
+      ${Number(club.loggedIn) === 1 ? `
+        <button type="button" id="wishlistToggle" class="${buttonClass}" disabled>
+          <i class="fa-regular fa-heart text-rose-600" aria-hidden="true"></i>
+          Wishlist
+        </button>
+        <span id="wishlistFeedback" role="status" class="self-center text-sm text-slate-600"></span>
+      ` : ""}
     </div>
   `;
 }

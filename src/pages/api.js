@@ -223,3 +223,23 @@ export async function getScorecardHoles(scorecardIds) {
 
   return res.json();
 }
+
+export async function wishlistRequest(courseid, action, token) {
+  const url = new URL("api/wishlist.php", new URL(import.meta.env.VITE_API_URL || "/", location.origin));
+  const options = { credentials: "include", cache: "no-store" };
+  if (action) {
+    options.method = "POST";
+    options.headers = { "X-Wishlist-Token": token };
+    options.body = new URLSearchParams({ courseid, action });
+  } else if (courseid) {
+    url.searchParams.set("courseid", courseid);
+  }
+
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    const error = new Error("Wishlist unavailable");
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}

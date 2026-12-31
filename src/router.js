@@ -23,6 +23,7 @@ import {
 } from "./pages/bookARound/bookARound.js";
 import { courseDirectory } from "./pages/courseDirectory.js";
 import { viewCourse } from "./pages/viewCourse.js";
+import { showWishlist } from "./pages/wishlist.js";
 import { previousTrips } from "./pages/previousTrips/previousTrips.js";
 import { setOpenCompetitions } from "./pages/tripBuilder/opens.js";
 import { logIn } from "./pages/logIn/logIn.js";
@@ -54,6 +55,7 @@ router
   .on("/logOut", logOut)
   .on("/signUp", signUp)
   .on("/yourInfo", getYourInfo)
+  .on("/wishlist", showWishlist)
   .on("/viewTrip/:tripId", (match) => {
     viewTrip(match.data.tripId);
   })

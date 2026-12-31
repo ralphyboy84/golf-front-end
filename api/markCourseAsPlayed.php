@@ -14,20 +14,20 @@ $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 
 if ($_SESSION["username"]) {
     $sql = "
-SELECT *
-FROM usercourses
-WHERE userid = '{$_SESSION["username"]}'
-AND courseid = '{$_POST["courseid"]}'
-";
+    SELECT *
+    FROM usercourses
+    WHERE userid = '{$_SESSION["username"]}'
+    AND courseid = '{$_POST["courseid"]}'
+    ";
 
     $result = $mysqli->query($sql);
 
     if ($result->num_rows == 0) {
         $sql = "
-    INSERT INTO usercourses (`userid`, `courseid`)
-    VALUES
-    ('{$_SESSION["username"]}', '{$_POST["courseid"]}')
-    ";
+        INSERT INTO usercourses (`userid`, `courseid`)
+        VALUES
+        ('{$_SESSION["username"]}', '{$_POST["courseid"]}')
+        ";
 
         $mysqli->query($sql);
 

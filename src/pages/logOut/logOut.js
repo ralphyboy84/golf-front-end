@@ -53,6 +53,7 @@ export async function logTheUserOut() {
 export function getLogOutButtons() {
   document.getElementById("logOutLi").classList.add("hidden");
   document.getElementById("yourInfoLi").classList.add("hidden");
+  document.getElementById("wishlistLi")?.classList.add("hidden");
   document.getElementById("logInLi").classList.remove("hidden");
   document.getElementById("signUpLi").classList.remove("hidden");
 }
