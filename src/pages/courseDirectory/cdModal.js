@@ -449,7 +449,8 @@ function sleep(ms) {
 function renderNearbyCourses(dialog, body, courses, courseId, saved) {
   if (!Array.isArray(courses)) throw new Error("Unexpected nearby courses");
   if (!courses.length) {
-    body.textContent = "We don’t have nearby driving distances for this course yet.";
+    body.textContent =
+      "We don’t have nearby driving distances for this course yet.";
     return;
   }
 
@@ -459,7 +460,8 @@ function renderNearbyCourses(dialog, body, courses, courseId, saved) {
   const list = body.querySelector("ol");
   for (const course of courses) {
     const item = document.createElement("li");
-    item.className = "flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5";
+    item.className =
+      "flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5";
     item.innerHTML = `
       <div class="flex-1 min-w-[8rem]">
         <h4 class="text-sm md:text-base font-semibold leading-tight text-slate-800 break-words"></h4>
@@ -480,13 +482,16 @@ function renderNearbyCourses(dialog, body, courses, courseId, saved) {
     item.querySelector("h4").textContent = course.name;
     item.querySelector("[data-distance]").textContent = course.sameLocation
       ? "Same location"
-      : course.distance === 0 ? "Under 1 mile" : `${course.distance} ${course.distance === 1 ? "mile" : "miles"}`;
+      : course.distance === 0
+        ? "Under 1 mile"
+        : `${course.distance} ${course.distance === 1 ? "mile" : "miles"}`;
     const time = item.querySelector("[data-time]");
     if (course.sameLocation) time.parentElement.remove();
     else time.textContent = formatTravelTime(course.duration);
 
     const labels = document.createElement("div");
-    labels.className = "flex w-full cursor-default flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.6875rem] sm:text-xs font-semibold";
+    labels.className =
+      "flex w-full cursor-default flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.6875rem] sm:text-xs font-semibold";
 
     function addLabel(text, icon, colour) {
       const label = document.createElement("span");
@@ -500,7 +505,11 @@ function renderNearbyCourses(dialog, body, courses, courseId, saved) {
 
     const category = course.category?.trim();
     if (category) {
-      addLabel(`Category ${category.toUpperCase()}`, "fa-layer-group text-emerald-700", "text-slate-600");
+      addLabel(
+        `Category ${category.toUpperCase()}`,
+        "fa-layer-group text-emerald-700",
+        "text-slate-600",
+      );
     }
     if (Number(course.ralph_recommends) === 1) {
       addLabel("Ralph Recommends", "fa-star text-amber-500", "text-amber-800");
@@ -517,17 +526,24 @@ function renderNearbyCourses(dialog, body, courses, courseId, saved) {
     }
     view.onclick = () => {
       // Annotate the current entry without adding a separate modal history step.
-      history.replaceState({
-        ...history.state,
-        nearbyReturn: {
-          courseId,
-          selectedId: course.id,
-          scrollTop: list.scrollTop,
-          boxScrollTop: body.closest(".modal-box")?.scrollTop ?? 0,
+      history.replaceState(
+        {
+          ...history.state,
+          nearbyReturn: {
+            courseId,
+            selectedId: course.id,
+            pageY: window.scrollY,
+            scrollTop: list.scrollTop,
+            boxScrollTop: body.closest(".modal-box")?.scrollTop ?? 0,
+          },
         },
-      }, "");
+        "",
+      );
       dialog.close();
-      router.navigate(`/viewCourse/${encodeURIComponent(course.id)}`);
+
+      router.navigate(`/viewCourse/${encodeURIComponent(course.id)}`, {
+        stateObj: { fromNearby: true },
+      });
     };
     list.append(item);
   }

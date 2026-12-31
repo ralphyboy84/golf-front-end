@@ -350,22 +350,25 @@ if (
 }
 
 if (!empty($golfCourses)) {
-    $courseIds = array_map("intval", array_keys($golfCourses));
+    $courseIds = array_keys($golfCourses);
 
-    $scorecardSql =
-        "
-        SELECT *
-        FROM sg_scorecard_totals
-        WHERE course_id IN (" .
-        implode(",", $courseIds) .
-        ")
-        ORDER BY
-            course_id,
-            hole_count DESC,
-            total_yards DESC
-    ";
+    $placeholders = implode(", ", array_fill(0, count($courseIds), "?"));
 
-    $scorecardResult = $mysqli->query($scorecardSql);
+    $scorecardSql = "
+    SELECT *
+    FROM sg_scorecard_totals
+    WHERE course_id IN ($placeholders)
+    ORDER BY
+        course_id,
+        hole_count DESC,
+        total_yards DESC
+";
+
+    $stmt = $mysqli->prepare($scorecardSql);
+    $stmt->bind_param(str_repeat("s", count($courseIds)), ...$courseIds);
+    $stmt->execute();
+    $scorecardResult = $stmt->get_result();
+    $stmt->close();
 
     while ($row = $scorecardResult->fetch_assoc()) {
         $courseId = $row["course_id"];

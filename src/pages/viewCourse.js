@@ -159,10 +159,27 @@ export async function viewCourse(courseId) {
   }
 
   // Reopen the list only on the profile we left via View Course.
-  if (history.state?.nearbyReturn?.courseId === firstKey) {
-    const trigger = document.querySelector('#app [data-toshow="nearbyCourses"]');
+  const { nearbyReturn, fromNearby, ...rest } = history.state ?? {};
+
+  if (nearbyReturn?.courseId === firstKey) {
+    window.scrollTo({
+      top: nearbyReturn.pageY ?? 0,
+      behavior: "instant",
+    });
+
+    const trigger = document.querySelector(
+      '#app [data-toshow="nearbyCourses"]',
+    );
+
     trigger?.focus({ preventScroll: true });
     trigger?.click();
+  } else if (fromNearby) {
+    history.replaceState(rest, "");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    });
   }
 
   // Process Instagram reels
