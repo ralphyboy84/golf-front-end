@@ -1,6 +1,6 @@
 <?php
 
-require_once "../api/config_live.php";
+require_once "../../api/config_live.php";
 
 $mysqli = new mysqli($SERVERNAME, $USERNAME, $PASSWORD, $DATABASE);
 $mysqli->set_charset("utf8mb4");

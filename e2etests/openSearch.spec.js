@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test("Check you can navigate to the open searcher screen", async ({ page }) => {
   await page.click("#dropDownButton");
-  await expect(page.locator("#buildATrip")).toBeVisible();
+  await expect(page.locator("#openSearcher")).toBeVisible();
   await page.click("#openSearcher");
   await expect(page.locator("#calendar")).toBeVisible();
   await expect(page.locator("#calendar")).toHaveText(/February 2026/);
@@ -26,7 +26,7 @@ test("Check you can navigate to the open searcher screen", async ({ page }) => {
 
 test("Check february content", async ({ page }) => {
   await page.click("#dropDownButton");
-  await expect(page.locator("#buildATrip")).toBeVisible();
+  await expect(page.locator("#openSearcher")).toBeVisible();
   await page.click("#openSearcher");
   await expect(page.locator("#calendar")).toBeVisible();
   await expect(page.locator("#calendar")).toHaveText(/February 2026/);
@@ -41,7 +41,7 @@ test("Check february content", async ({ page }) => {
 
 test("Check filter on keyword", async ({ page }) => {
   await page.click("#dropDownButton");
-  await expect(page.locator("#buildATrip")).toBeVisible();
+  await expect(page.locator("#openSearcher")).toBeVisible();
   await page.click("#openSearcher");
   await expect(page.locator("#calendar")).toBeVisible();
   await page.click("#openFilters");
