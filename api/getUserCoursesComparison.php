@@ -43,3 +43,7 @@ if ($result->num_rows > 0) {
 }
 
 echo json_encode($userCourses);
+
+require_once "audit.php";
+
+auditEvent($mysqli, "user_courses_viewed", $_GET["username"]);

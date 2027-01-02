@@ -46,3 +46,7 @@ if ($result->num_rows > 0) {
 
     echo json_encode($info);
 }
+
+require_once "audit.php";
+
+auditEvent($mysqli, "leaderboard_viewed");

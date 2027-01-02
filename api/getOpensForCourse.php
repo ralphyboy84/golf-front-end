@@ -34,3 +34,7 @@ if ($_GET["clubid"]) {
 }
 
 echo json_encode($opens, JSON_UNESCAPED_UNICODE);
+
+require_once "audit.php";
+
+auditEvent($mysqli, "opens_viewed", $_GET["clubid"]);

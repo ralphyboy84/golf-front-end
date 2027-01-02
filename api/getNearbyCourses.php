@@ -8,7 +8,7 @@ header("Content-Type: application/json; charset=utf-8");
 
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(204);
-    exit;
+    exit();
 }
 
 $courseId = $_GET["courseid"] ?? null;
@@ -16,7 +16,7 @@ $courseId = $_GET["courseid"] ?? null;
 if (!is_string($courseId) || trim($courseId) === "") {
     http_response_code(400);
     echo "[]";
-    exit;
+    exit();
 }
 
 session_start(["read_and_close" => true]);
@@ -75,10 +75,25 @@ try {
     $mysqli->set_charset("utf8mb4");
 
     $stmt = $mysqli->prepare($sql);
-    $stmt->bind_param("sssss", $username, $courseId, $courseId, $courseId, $courseId);
+    $stmt->bind_param(
+        "sssss",
+        $username,
+        $courseId,
+        $courseId,
+        $courseId,
+        $courseId,
+    );
     $stmt->execute();
-    $stmt->bind_result($id, $name, $distance, $duration, $sameLocation,
-        $category, $recommended, $played);
+    $stmt->bind_result(
+        $id,
+        $name,
+        $distance,
+        $duration,
+        $sameLocation,
+        $category,
+        $recommended,
+        $played,
+    );
 
     $courses = [];
 
@@ -101,3 +116,7 @@ try {
     http_response_code(500);
     echo "[]";
 }
+
+require_once "audit.php";
+
+auditEvent($mysqli, "nearby_courses_viewed", $_GET["courseid"]);

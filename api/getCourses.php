@@ -62,3 +62,7 @@ if (isset($golfCourses)) {
 } else {
     echo "{}";
 }
+
+require_once "audit.php";
+
+auditEvent($mysqli, "course_viewed", $_GET["courseId"]);

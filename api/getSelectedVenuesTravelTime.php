@@ -94,3 +94,7 @@ try {
     http_response_code(500);
     echo "[]";
 }
+
+require_once "audit.php";
+
+auditEvent($mysqli, "travel_time_viewed", $_GET["courseid"]);
