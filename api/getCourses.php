@@ -65,4 +65,6 @@ if (isset($golfCourses)) {
 
 require_once "audit.php";
 
-auditEvent($mysqli, "course_viewed", $_GET["courseId"]);
+if (!empty($_GET["courseId"])) {
+    auditEvent($mysqli, "course_viewed", $_GET["courseId"]);
+}

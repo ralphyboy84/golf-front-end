@@ -210,17 +210,24 @@ export async function courseDirectory() {
     '<p class="app-copy text-center" role="status">Loading courses…</p>';
   const pending = app.firstElementChild;
   let data;
+
   try {
     data = await getFullCourseList();
+
     if (!data || !Object.keys(data).length)
       throw new Error("No courses returned");
-  } catch {
+  } catch (error) {
+    console.error("Failed to load course directory:", error);
+
     if (!pending.isConnected) return;
+
     pending.innerHTML =
       'Couldn’t load the directory. <button class="btn btn-sm">Try again</button>';
+
     pending.querySelector("button").onclick = courseDirectory;
     return;
   }
+
   if (!pending.isConnected) return;
   const signedIn = Object.values(data).some((c) => yes(c.loggedIn));
   let wishlist = null;

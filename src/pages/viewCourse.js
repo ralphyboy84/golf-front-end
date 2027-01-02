@@ -3,6 +3,7 @@ import { buildCard, getSuccessMessage, getModal } from "../pages/components";
 import { wireGreenFeeButton } from "./greenFeeButton";
 import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
 import { wireWishlistButton } from "./wishlist";
+import { setSEO } from "./seo.js";
 import TomSelect from "tom-select";
 import "tom-select/dist/css/tom-select.css";
 
@@ -15,6 +16,27 @@ export async function viewCourse(courseId) {
 
   const firstKey = Object.keys(courseInfo)[0];
   const club = courseInfo[firstKey];
+
+  const coursePath = `/viewCourse/${encodeURIComponent(firstKey)}`;
+
+  if (window.location.pathname !== coursePath) return;
+
+  const hasScorecards = (club.scorecards ?? []).length > 0;
+
+  setSEO({
+    title: `${club.name} – ${
+      hasScorecards ? "Scorecard & Course Guide" : "Golf Course Guide"
+    } | TeeTime Scotland`,
+
+    description: `Explore ${club.name} in Scotland. Discover ${
+      hasScorecards ? "scorecards, course ratings, " : ""
+    }course information, history and visitor details.`,
+
+    path: coursePath,
+
+    image:
+      club.image === "Yes" ? `/images/${firstKey}.jpg` : "/images/panmure.jpg",
+  });
 
   const coursePlayedAlert = getSuccessMessage(
     "coursePlayedAlert",
@@ -132,7 +154,12 @@ export async function viewCourse(courseId) {
     content,
     firstKey + "_div",
     "",
-    ralph_recommends + top100 + region + courseType + category + nineHoler +
+    ralph_recommends +
+      top100 +
+      region +
+      courseType +
+      category +
+      nineHoler +
       `<button type="button" id="scottishGolfRate" hidden
           aria-haspopup="dialog" aria-controls="my_modal_1">
           <svg viewBox="0 0 30 18" width="20" height="12" aria-hidden="true" focusable="false">

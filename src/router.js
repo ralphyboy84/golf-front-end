@@ -35,8 +35,55 @@ import { logOut } from "./pages/logOut/logOut.js";
 import { signUp } from "./pages/signUp/signUp.js";
 import { getYourInfo } from "./pages/yourInfo/yourInfo.js";
 import { getLeaderBoard } from "./pages/leaderBoard/leaderBoard.js";
+import { setSEO, resetSEO } from "./pages/seo.js";
 
 export const router = new Navigo("/");
+
+const pageSEO = {
+  courseDirectory: {
+    title: "Scottish Golf Course Directory | TeeTime Scotland",
+    description:
+      "Explore golf courses across Scotland. Discover green fees, scorecards, course ratings, course history and your next golfing destination.",
+    path: "/courseDirectory",
+  },
+
+  openSearcher: {
+    title: "Golf Open Competitions in Scotland | TeeTime Scotland",
+    description:
+      "Find upcoming golf open competitions across Scotland. Discover new courses, search competition dates and plan your next round.",
+    path: "/openSearcher",
+  },
+
+  leaderBoard: {
+    title: "Scottish Golf Course Leaderboard | TeeTime Scotland",
+    description:
+      "See how golfers are progressing through Scotland's golf courses and compare your golfing journey with others.",
+    path: "/leaderBoard",
+  },
+
+  aboutMe: {
+    title: "About TeeTime Scotland | Find Your Next Fairway",
+    description:
+      "Discover how TeeTime Scotland helps golfers explore Scottish golf courses, find open competitions and track their golfing journey.",
+    path: "/aboutMe",
+  },
+};
+
+function withSEO(seo, handler) {
+  return (...args) => {
+    if (seo) {
+      console.log("Applying SEO:", seo);
+      setSEO(seo);
+    } else {
+      console.log("Resetting SEO");
+      resetSEO();
+    }
+
+    console.log("Document title:", document.title);
+
+    return handler(...args);
+  };
+}
 
 // Set to false and rebuild when BRS is available again.
 const pauseBookingsOnLive = true;
@@ -97,26 +144,31 @@ const bookingRoutes = [
 ];
 
 for (const [path, handler] of bookingRoutes) {
-  router.on(path, paused ? showBookingPause : handler);
+  router.on(path, withSEO(null, paused ? showBookingPause : handler));
 }
 
 router
-  .on("/openSearcher", openSearcher)
-  .on("/aboutMe", aboutMe)
-  .on("/courseDirectory", courseDirectory)
-  .on("/logIn", logIn)
-  .on("/logOut", logOut)
-  .on("/signUp", signUp)
-  .on("/yourInfo", getYourInfo)
-  .on("/wishlist", showWishlist)
-  .on("/viewCourse/:courseid", (match) => {
-    viewCourse(match.data.courseid);
-  })
-  .on("/drone.html", loadHome)
-  .on("/leaderBoard", getLeaderBoard)
-  .on("/", loadHome)
-  .notFound(() => {
-    document.getElementById("app").innerHTML = "<h1>404</h1>";
-  });
+  .on("/openSearcher", withSEO(pageSEO.openSearcher, openSearcher))
+  .on("/aboutMe", withSEO(pageSEO.aboutMe, aboutMe))
+  .on("/courseDirectory", withSEO(pageSEO.courseDirectory, courseDirectory))
+  .on("/logIn", withSEO(null, logIn))
+  .on("/logOut", withSEO(null, logOut))
+  .on("/signUp", withSEO(null, signUp))
+  .on("/yourInfo", withSEO(null, getYourInfo))
+  .on("/wishlist", withSEO(null, showWishlist))
+  .on(
+    "/viewCourse/:courseid",
+    withSEO(null, (match) => {
+      viewCourse(match.data.courseid);
+    }),
+  )
+  .on("/drone.html", withSEO(null, loadHome))
+  .on("/leaderBoard", withSEO(pageSEO.leaderBoard, getLeaderBoard))
+  .on("/", withSEO(null, loadHome))
+  .notFound(
+    withSEO(null, () => {
+      document.getElementById("app").innerHTML = "<h1>404</h1>";
+    }),
+  );
 
 export default router;
