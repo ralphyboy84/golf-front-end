@@ -73,6 +73,7 @@ jobs:
           mkdir deploy
           cp -r dist/assets deploy
           cp dist/index.html deploy
+          cp dist/robots.txt deploy
           cp -r api deploy
 
       - name: Deploy via FTP
