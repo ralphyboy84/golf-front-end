@@ -48,7 +48,7 @@ function showRates(parent, rows) {
   }
   for (const note of notes) element(parent,"div",note,"gf-meta");
 }
-export function renderGreenFees(host, rows) {
+export function renderGreenFees(host, rows, highlight = null) {
   host.replaceChildren();
   if (!rows.length) return;
   const box = element(host,"section","","tts-fees");
@@ -62,10 +62,18 @@ export function renderGreenFees(host, rows) {
   const main = [], more = [];
   for (const f of rows) {
     const regular = f.eligibility==="visitor" && f.rate_type==="standard" && !/shoulder|winter|spring/i.test(f.season || "");
-    (regular ? main : more).push(f);
+    if (!highlight?.(f)) (regular ? main : more).push(f);
   }
   if (!main.length) main.push(...more.splice(0));
   main.sort((a,b)=>a.holes-b.holes || String(a.date_from).localeCompare(String(b.date_from)) || a.min_players-b.min_players || Number(a.days_of_week==="sat,sun")-Number(b.days_of_week==="sat,sun") || String(a.time_from||"").localeCompare(String(b.time_from||"")));
+  const featured = highlight ? rows.filter(highlight) : [];
+  if (featured.length) {
+    const panel = element(box, "div", "", "tts-scottish-rates");
+    element(panel, "h4", "Scottish Golf Rate");
+    featured.sort((a, b) => Number(/^summer/i.test(b.season)) - Number(/^summer/i.test(a.season)));
+    showRates(panel, featured);
+    if (featured.length < rows.length) element(panel, "h4", "Other green fees");
+  }
   showRates(box, main);
   if (more.length) {
     const details = element(box,"details");

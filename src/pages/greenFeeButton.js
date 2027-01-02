@@ -25,12 +25,22 @@ export function greenFeeLabel(rows) {
   return "Green Fees · " + amount + (holes === 9 ? " (9 holes)" : "");
 }
 
-function openFees(rows, courseName) {
+const scottishEligibility = new Set([
+  "scottish_club_member",
+  "scottish_resident",
+  "scottish_resident_and_club_member",
+]);
+
+function isScottishRate(row) {
+  return scottishEligibility.has(row.eligibility);
+}
+
+function openFees(rows, courseName, highlightScottish = false) {
   const dialog = document.getElementById("my_modal_1");
   const title = dialog.querySelector("#modalHeader");
   const content = dialog.querySelector("#modalContent");
   title.textContent = courseName || "Green Fees";
-  renderGreenFees(content, rows);
+  renderGreenFees(content, rows, highlightScottish ? isScottishRate : null);
 
   // One note can apply to both the main and shoulder rates.
   const seen = new Set();
@@ -55,6 +65,12 @@ export async function wireGreenFeeButton(button, courseId, courseName) {
     button.querySelector("span").textContent = greenFeeLabel(rows);
     button.addEventListener("click", () => openFees(rows, courseName));
     button.hidden = false;
+
+    const badge = document.getElementById("scottishGolfRate");
+    if (badge && rows.some(isScottishRate)) {
+      badge.addEventListener("click", () => openFees(rows, courseName, true));
+      badge.hidden = false;
+    }
   } catch (error) {
     console.warn("Green fees unavailable", error);
   }

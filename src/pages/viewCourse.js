@@ -132,7 +132,15 @@ export async function viewCourse(courseId) {
     content,
     firstKey + "_div",
     "",
-    ralph_recommends + top100 + region + courseType + category + nineHoler,
+    ralph_recommends + top100 + region + courseType + category + nineHoler +
+      `<button type="button" id="scottishGolfRate" hidden
+          aria-haspopup="dialog" aria-controls="my_modal_1">
+          <svg viewBox="0 0 30 18" width="20" height="12" aria-hidden="true" focusable="false">
+            <rect width="30" height="18" fill="#0065bd"/>
+            <path d="M0 0L30 18M30 0L0 18" stroke="white" stroke-width="3.6"/>
+          </svg>
+          Scottish Golf Rate
+        </button>`,
     played,
     "course",
   );
