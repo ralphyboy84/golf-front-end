@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://teetimescotland.co.uk/sitemap.xml
