@@ -1,0 +1,27 @@
+#courseGreenFees[hidden] { display: none; }
+#courseGreenFees {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.5rem;
+  padding-block: .5rem;
+}
+#courseGreenFees:hover { background: #d1fae5; }
+.tts-fee-dialog .modal-box {
+  width: min(42rem, 94vw);
+  max-width: 42rem;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tts-fee-dialog .tts-fees { margin: 0; }
+.tts-fee-dialog .gf-row > div { min-width: 0; overflow-wrap: anywhere; }
+.tts-fee-dialog .tts-fees header { flex-wrap: wrap; }
+@media (max-width: 550px) {
+  .tts-fee-dialog .modal-box { padding: .875rem; }
+  .tts-fee-dialog #modalHeader { font-size: 1.125rem; }
+  .tts-fee-dialog .tts-fees .gf-row { gap: .5rem; }
+  .tts-fee-dialog .tts-fees h3 { font-size: 1rem; }
+}

@@ -1,6 +1,6 @@
 import { getCourse, getScorecardHoles } from "../pages/api";
 import { buildCard, getSuccessMessage, getModal } from "../pages/components";
-import { loadGreenFees } from "./greenFees";
+import { wireGreenFeeButton } from "./greenFeeButton";
 import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
 import { wireWishlistButton } from "./wishlist";
 import TomSelect from "tom-select";
@@ -64,7 +64,6 @@ export async function viewCourse(courseId) {
   </div>
 `;
 
-  content += '<div id="courseGreenFees"></div>';
   content += buildCourseMedia(club);
 
   const top100 = formatTop100(club.top100);
@@ -143,7 +142,11 @@ export async function viewCourse(courseId) {
   document.getElementById("app").innerHTML = card;
   if (Number(club.loggedIn) === 1) wireWishlistButton(firstKey);
 
-  void loadGreenFees(document.getElementById("courseGreenFees"), firstKey);
+  wireGreenFeeButton(
+    document.getElementById("courseGreenFees"),
+    firstKey,
+    club.name,
+  );
   const scorecardContainer = document.getElementById("scorecardContainer");
 
   if (scorecardContainer) {
@@ -625,6 +628,12 @@ function buildCourseActions(club, firstKey) {
   return `
     <div class="flex flex-wrap gap-3 py-5
       border-b border-gray-100 mb-6">
+      <button type="button" id="courseGreenFees" hidden
+        aria-haspopup="dialog" aria-controls="my_modal_1"
+        class="btn rounded-xl gap-2 border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+        <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>
+        <span>Green Fees</span>
+      </button>
       ${booking}
       ${opens}
       ${gallery}
@@ -635,14 +644,19 @@ function buildCourseActions(club, firstKey) {
         <i class="fa-solid fa-location-dot text-emerald-700" aria-hidden="true"></i>
         Nearby Courses
       </button>
+
       ${website}
-      ${Number(club.loggedIn) === 1 ? `
+      ${
+        Number(club.loggedIn) === 1
+          ? `
         <button type="button" id="wishlistToggle" class="${buttonClass}" disabled>
           <i class="fa-regular fa-heart text-rose-600" aria-hidden="true"></i>
           Wishlist
         </button>
         <span id="wishlistFeedback" role="status" class="self-center text-sm text-slate-600"></span>
-      ` : ""}
+      `
+          : ""
+      }
     </div>
   `;
 }

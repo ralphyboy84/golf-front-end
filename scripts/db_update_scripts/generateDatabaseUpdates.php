@@ -48,9 +48,13 @@ if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $changeIds[] = (int) $row["id"];
 
-        if ($row["table_name"] !== "clubs") {
+        $allowedTables = ["clubs", "green_fees"];
+
+        if (!in_array($row["table_name"], $allowedTables, true)) {
             throw new Exception("Unsupported table");
         }
+
+        $table = sqlColumn($row["table_name"]);
 
         $recordId = sqlValue($row["record_id"]);
 
@@ -60,7 +64,7 @@ if ($result->num_rows > 0) {
                 $newValue = sqlValue($row["new_value"]);
 
                 $generatedSQL .=
-                    "UPDATE clubs SET $column = $newValue " .
+                    "UPDATE $table SET $column = $newValue " .
                     "WHERE id = $recordId;\n\n";
 
                 break;
@@ -84,7 +88,7 @@ if ($result->num_rows > 0) {
                 }
 
                 $generatedSQL .=
-                    "INSERT INTO clubs (" .
+                    "INSERT INTO $table (" .
                     implode(", ", $columns) .
                     ") VALUES (" .
                     implode(", ", $values) .
@@ -93,7 +97,7 @@ if ($result->num_rows > 0) {
                 break;
 
             case "DELETE":
-                $generatedSQL .= "DELETE FROM clubs WHERE id = $recordId;\n\n";
+                $generatedSQL .= "DELETE FROM $table WHERE id = $recordId;\n\n";
 
                 break;
         }
