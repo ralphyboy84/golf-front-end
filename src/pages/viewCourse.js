@@ -1,5 +1,6 @@
 import { getCourse, getScorecardHoles } from "../pages/api";
 import { buildCard, getSuccessMessage, getModal } from "../pages/components";
+import { loadGreenFees } from "./greenFees";
 import { capitalizeFirstChar } from "../../src/pages/selectBoxes";
 import { wireWishlistButton } from "./wishlist";
 import TomSelect from "tom-select";
@@ -63,6 +64,7 @@ export async function viewCourse(courseId) {
   </div>
 `;
 
+  content += '<div id="courseGreenFees"></div>';
   content += buildCourseMedia(club);
 
   const top100 = formatTop100(club.top100);
@@ -141,6 +143,7 @@ export async function viewCourse(courseId) {
   document.getElementById("app").innerHTML = card;
   if (Number(club.loggedIn) === 1) wireWishlistButton(firstKey);
 
+  void loadGreenFees(document.getElementById("courseGreenFees"), firstKey);
   const scorecardContainer = document.getElementById("scorecardContainer");
 
   if (scorecardContainer) {

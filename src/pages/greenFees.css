@@ -1,0 +1,18 @@
+.tts-fees{color:#152c40;border:1px solid #d7e4ec;border-radius:18px;background:white;overflow:hidden;margin:0 0 2rem;font:inherit;line-height:1.45;text-align:left}
+.tts-fees header,.tts-fees footer,.tts-fees summary,.tts-fees .gf-row,.tts-fees .gf-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tts-fees header{padding:19px 22px;background:#eef8ff}
+.tts-fees h3{margin:0;font-size:19px;font-weight:750;letter-spacing:-.35px}
+.tts-fees a{color:#036b9b;text-decoration:underline;text-underline-offset:3px;font-weight:650;font-size:14px}
+.tts-fees .gf-row{padding:15px 22px;border-top:1px solid #e5edf2;font-size:15px}
+.tts-fees .gf-row b{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tts-fees strong{font-weight:650}
+.tts-fees small,.tts-fees footer,.tts-fees .gf-meta{display:block;font-size:13px;color:#516477}
+.tts-fees small{margin-top:3px}
+.tts-fees .gf-meta{padding:0 22px 12px}
+.tts-fees summary{list-style:none;cursor:pointer;color:#036b9b;padding:13px 22px;border-top:1px solid #e5edf2;font-size:14px;font-weight:650}
+.tts-fees summary::-webkit-details-marker{display:none}
+.tts-fees summary:after{content:'+';font-size:20px}
+.tts-fees details[open] summary:after{content:'−'}
+.tts-fees footer{background:#f7f9fb;padding:13px 22px;border-top:1px solid #e5edf2}
+.tts-fees footer span{display:block;margin-top:4px}
+@media(max-width:550px){.tts-fees header,.tts-fees footer,.tts-fees summary,.tts-fees .gf-row,.tts-fees .gf-meta{padding-inline:14px}.tts-fees .gf-row{align-items:flex-start;font-size:14px}.tts-fees .gf-row b{font-size:16px}.tts-fees h3{font-size:17px}.tts-fees a{font-size:13px}}

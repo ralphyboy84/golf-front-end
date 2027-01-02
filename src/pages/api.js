@@ -226,6 +226,16 @@ export async function getScorecardHoles(scorecardIds) {
   return res.json();
 }
 
+export async function getGreenFees(courseid) {
+  const base = (import.meta.env.VITE_API_URL || "/").replace(/\/+$/, "");
+  const api = base.endsWith("/api") ? base : base + "/api";
+  const params = new URLSearchParams({ courseid });
+  const res = await fetch(`${api}/getGreenFees.php?${params}`);
+
+  if (!res.ok) throw new Error(`Green fees HTTP ${res.status}`);
+  return res.json();
+}
+
 export async function wishlistRequest(courseid, action, token) {
   const url = new URL("api/wishlist.php", new URL(import.meta.env.VITE_API_URL || "/", location.origin));
   const options = { credentials: "include", cache: "no-store" };
